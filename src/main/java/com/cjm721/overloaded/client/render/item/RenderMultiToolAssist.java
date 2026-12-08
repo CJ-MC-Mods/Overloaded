@@ -89,7 +89,7 @@ public class RenderMultiToolAssist {
 
   @SubscribeEvent
   public static void renderWorldLastEvent(RenderLevelStageEvent event) {
-    if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+    if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
       return;
     }
 
@@ -219,8 +219,9 @@ public class RenderMultiToolAssist {
           true,
           CompositeState.builder()
               .setShaderState(RENDERTYPE_TRANSLUCENT_SHADER)
-              .setLightmapState(NO_LIGHTMAP)
+              .setLightmapState(LIGHTMAP)
               .setTextureState(BLOCK_SHEET_MIPPED)
+              .setWriteMaskState(COLOR_WRITE)
               .setTransparencyState(
                   new RenderStateShard.TransparencyStateShard(
                       "ghost_transparency",
