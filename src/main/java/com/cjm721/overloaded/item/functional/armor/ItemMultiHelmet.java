@@ -9,8 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ArmorItem;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.Map;
 
@@ -22,10 +20,6 @@ public class ItemMultiHelmet extends AbstractMultiArmor {
   public ItemMultiHelmet(Item.Properties properties) {
     super(ArmorItem.Type.HELMET, properties);
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
 
   public static void updateSettings(ServerPlayer player, MultiArmorSettingsMessage message) {
     for (ItemStack itemStack : player.getArmorSlots()) {
@@ -39,8 +33,7 @@ public class ItemMultiHelmet extends AbstractMultiArmor {
   private static void updateSettings(ItemStack itemStack, MultiArmorSettingsMessage message) {
     IGenericDataStorage opSettings = itemStack.getCapability(GENERIC_DATA_STORAGE_ITEM);
     if (opSettings == null) {
-      Overloaded.logger.warn(
-          "MultiHelmet has no GenericData Capability? NBT: " + itemStack.getAttributeModifiers());
+        Overloaded.logger.warn("MultiHelmet has no GenericData Capability? NBT: {}", itemStack.getAttributeModifiers());
       return;
     }
 

@@ -9,7 +9,4 @@ public class ItemAmountSelector extends ModItem {
   public ItemAmountSelector(Properties properties) {
     super(properties.stacksTo(1));
   }
-
-  @Override
-  public void registerModel() {}
 }

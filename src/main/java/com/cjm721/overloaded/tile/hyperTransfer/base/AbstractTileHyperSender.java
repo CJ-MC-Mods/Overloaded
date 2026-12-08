@@ -4,12 +4,10 @@ import com.cjm721.overloaded.Overloaded;
 import com.cjm721.overloaded.item.functional.ItemLinkingCard;
 import com.cjm721.overloaded.storage.IHyperHandler;
 import com.cjm721.overloaded.storage.IHyperType;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +19,6 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 public abstract class AbstractTileHyperSender<T extends IHyperType, H extends IHyperHandler<T>>
@@ -77,14 +74,12 @@ public abstract class AbstractTileHyperSender<T extends IHyperType, H extends IH
       Level level, BlockPos blockPos, BlockState blockState, T t) {
     if (level.isClientSide) return;
 
-    if (!(t instanceof AbstractTileHyperSender)) {
-      Overloaded.logger.error(
-          "BlockEntity is not an AbstractTileHyperSender when expected. Pos: " + blockPos);
+    if (!(t instanceof AbstractTileHyperSender blockEntity)) {
+        Overloaded.logger.error("BlockEntity is not an AbstractTileHyperSender when expected. Pos: {}", blockPos);
       return;
     }
-    AbstractTileHyperSender blockEntity = (AbstractTileHyperSender) t;
 
-    if (blockEntity.delayTicks % 20 == 0) {
+      if (blockEntity.delayTicks % 20 == 0) {
       if (blockEntity.partnerBlockPos == null) return;
 
       AbstractTileHyperReceiver<?, ?> partner = blockEntity.findPartner();

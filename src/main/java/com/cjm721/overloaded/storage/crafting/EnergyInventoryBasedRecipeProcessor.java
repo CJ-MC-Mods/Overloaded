@@ -347,7 +347,7 @@ public abstract class EnergyInventoryBasedRecipeProcessor
       return inventory.getItem(0);
     }
 
-    RecipeHolder<SmeltingRecipe> recipe = recipesForInput.get(0);
+    RecipeHolder<SmeltingRecipe> recipe = recipesForInput.getFirst();
 
     ItemStack result;
     while (!inventory.getItem(0).isEmpty()
@@ -367,7 +367,7 @@ public abstract class EnergyInventoryBasedRecipeProcessor
       }
       insertItem(output, result, simulate);
       this.extractEnergy(energyCost, simulate);
-      int deduct = recipe.value().getIngredients().get(0).getItems()[0].getCount();
+      int deduct = recipe.value().getIngredients().getFirst().getItems()[0].getCount();
       inventory.getItem(0).shrink(deduct);
     }
 

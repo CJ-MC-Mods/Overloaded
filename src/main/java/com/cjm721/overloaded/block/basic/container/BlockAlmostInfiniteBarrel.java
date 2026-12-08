@@ -1,6 +1,5 @@
 package com.cjm721.overloaded.block.basic.container;
 
-import com.cjm721.overloaded.block.ModBlock;
 import com.cjm721.overloaded.storage.stacks.intint.LongItemStack;
 import com.cjm721.overloaded.tile.infinity.TileAlmostInfiniteBarrel;
 import net.minecraft.network.chat.Component;
@@ -10,18 +9,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlockAlmostInfiniteBarrel extends AbstractBlockHyperContainer {
 
     public BlockAlmostInfiniteBarrel(Properties properties) {
         super(properties);
     }
-
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public void registerModel() {}
 
     @Override
     protected void sendPlayerStatus(Level world, BlockPos pos, Player player) {

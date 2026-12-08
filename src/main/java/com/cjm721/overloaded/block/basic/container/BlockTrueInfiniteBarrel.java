@@ -37,7 +37,4 @@ public class BlockTrueInfiniteBarrel extends AbstractBlockHyperContainer {
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileTrueInfiniteBarrel(pos,state);
   }
-
-  @Override
-  public void registerModel() {}
 }

@@ -9,20 +9,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockEnergyInjectorChest extends AbstractModBlockFacing implements EntityBlock {
 
   public BlockEnergyInjectorChest(Properties properties) {
     super(properties);
-  }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {
-    super.registerModel();
   }
 
   @Override

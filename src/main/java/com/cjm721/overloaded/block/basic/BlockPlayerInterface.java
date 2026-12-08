@@ -9,14 +9,11 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.UsernameCache;
 
 import javax.annotation.Nonnull;
@@ -42,11 +39,6 @@ public class BlockPlayerInterface extends ModBlockTile {
 
     super.setPlacedBy(world, pos, state, entity, stack);
   }
-
-  @Override
-  @OnlyIn(Dist.CLIENT)
-  public void registerModel() {}
-
 
   @Override
   protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {

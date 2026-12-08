@@ -74,7 +74,7 @@ public class ItemMultiTool extends PowerModItem {
         ((hardness
                 * OverloadedConfig.INSTANCE.multiToolConfig.breakCostMultiplier
                 / (efficiency + 1))
-            + (OverloadedConfig.INSTANCE.multiToolConfig.breakBaseCost / (unbreaking + 1))
+            + ((double) OverloadedConfig.INSTANCE.multiToolConfig.breakBaseCost / (unbreaking + 1))
             + distance);
   }
 
@@ -141,7 +141,7 @@ public class ItemMultiTool extends PowerModItem {
 
   public static void leftClickOnBlockServer(
       @Nonnull ServerPlayer player, LeftClickBlockMessage message) {
-    BlockPos pos = message.getPos();
+    BlockPos pos = message.pos();
     ServerLevel world = ((ServerLevel) player.level());
     ItemStack multiToolItem = player.getItemInHand(InteractionHand.MAIN_HAND);
     if (!multiToolItem.is(ModItems.multiTool) || world.isEmptyBlock(pos)) {
@@ -159,8 +159,7 @@ public class ItemMultiTool extends PowerModItem {
     } else {
       IEnergyStorage opEnergy = multiToolItem.getCapability(Capabilities.EnergyStorage.ITEM);
       if (opEnergy == null) {
-        Overloaded.logger.warn(
-            "MultiTool has no Energy Capability? NBT: " + multiToolItem.getAttributeModifiers());
+          Overloaded.logger.warn("MultiTool has no Energy Capability? NBT: {}", multiToolItem.getAttributeModifiers());
         return;
       }
 
@@ -215,10 +214,6 @@ public class ItemMultiTool extends PowerModItem {
   public boolean isEnchantable(@Nonnull ItemStack stack) {
     return stack.getMaxStackSize() == 1;
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
 
   @Override
   public void appendHoverText(
@@ -308,11 +303,11 @@ public class ItemMultiTool extends PowerModItem {
 
   public static void rightClickWithItem(
       @Nonnull ServerPlayer player, RightClickBlockMessage message) {
-    BlockPos pos = message.getPos();
-    Direction sideHit = message.getHitSide();
-    float hitX = message.getHitX();
-    float hitY = message.getHitY();
-    float hitZ = message.getHitZ();
+    BlockPos pos = message.pos();
+    Direction sideHit = message.hitSide();
+    float hitX = message.hitX();
+    float hitY = message.hitY();
+    float hitZ = message.hitZ();
 
     ServerLevel worldIn = (ServerLevel) player.level();
     ItemStack multiTool = player.getMainHandItem();
@@ -337,8 +332,7 @@ public class ItemMultiTool extends PowerModItem {
 
     IEnergyStorage opEnergy = multiTool.getCapability(Capabilities.EnergyStorage.ITEM);
     if (opEnergy == null) {
-      Overloaded.logger.warn(
-          "MultiTool has no Energy Capability? NBT: " + multiTool.save(player.registryAccess()));
+        Overloaded.logger.warn("MultiTool has no Energy Capability? NBT: {}", multiTool.save(player.registryAccess()));
       return;
     }
 
@@ -471,7 +465,7 @@ public class ItemMultiTool extends PowerModItem {
       if (!enabled
           || event.getLevel().isClientSide()
           || !event.getEntity().blockPosition().equals(pos)
-          || !(event.getEntity() instanceof ItemEntity)
+          || !(event.getEntity() instanceof ItemEntity itemEntity)
           || uuid == null) {
         return;
       }
@@ -481,8 +475,7 @@ public class ItemMultiTool extends PowerModItem {
         return;
       }
 
-      ItemEntity itemEntity = ((ItemEntity) event.getEntity());
-      itemEntity.setPickUpDelay(0);
+        itemEntity.setPickUpDelay(0);
       itemEntity.playerTouch(player);
 
       if (!itemEntity.isAlive()) {

@@ -9,24 +9,15 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.cjm721.overloaded.Overloaded.MODID;
 
-public class RightClickBlockMessage implements CustomPacketPayload {
+public record RightClickBlockMessage(Direction hitSide, BlockPos pos, float hitX, float hitY,
+                                     float hitZ) implements CustomPacketPayload {
 
-  public static final CustomPacketPayload.Type<RightClickBlockMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "right_click"));
+  public static final Type<RightClickBlockMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "right_click"));
 
-
-  private Direction hitSide;
-  private BlockPos pos;
-  private float hitX;
-  private float hitY;
-  private float hitZ;
 
   public RightClickBlockMessage(
-      BlockPos pos, Direction hitSide, float hitX, float hitY, float hitZ) {
-    this.pos = pos;
-    this.hitSide = hitSide;
-    this.hitX = hitX;
-    this.hitY = hitY;
-    this.hitZ = hitZ;
+          BlockPos pos, Direction hitSide, float hitX, float hitY, float hitZ) {
+    this(hitSide, pos, hitX, hitY, hitZ);
   }
 
   public static final StreamCodec<ByteBuf, RightClickBlockMessage> STREAM_CODEC = new StreamCodec<ByteBuf, RightClickBlockMessage>() {
@@ -57,26 +48,6 @@ public class RightClickBlockMessage implements CustomPacketPayload {
       buf.writeFloat(message.hitZ);
     }
   };
-
-  public BlockPos getPos() {
-    return pos;
-  }
-
-  public Direction getHitSide() {
-    return hitSide;
-  }
-
-  public float getHitX() {
-    return hitX;
-  }
-
-  public float getHitY() {
-    return hitY;
-  }
-
-  public float getHitZ() {
-    return hitZ;
-  }
 
   @Override
   public Type<? extends CustomPacketPayload> type() {

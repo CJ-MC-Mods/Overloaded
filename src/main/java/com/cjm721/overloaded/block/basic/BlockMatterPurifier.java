@@ -5,18 +5,12 @@ import com.cjm721.overloaded.tile.functional.TileMatterPurifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlockMatterPurifier extends ModBlockTile {
 
   public BlockMatterPurifier(Properties properties) {
     super(properties);
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
 
   @Override
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

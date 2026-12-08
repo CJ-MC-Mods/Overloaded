@@ -321,16 +321,16 @@ public class ArmorEventHandler {
                   * OverloadedConfig.INSTANCE.multiArmorConfig.damageMultiplier);
 
       if (damageSource.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
-        damageAmount *= OverloadedConfig.INSTANCE.multiArmorConfig.absoluteDamageMultiplier;
+          damageAmount = (float) (damageAmount * OverloadedConfig.INSTANCE.multiArmorConfig.absoluteDamageMultiplier);
       }
 
       if (damageSource.is(DamageTypeTags.BYPASSES_ARMOR)) {
-        damageAmount *= OverloadedConfig.INSTANCE.multiArmorConfig.unblockableMultiplier;
+          damageAmount = (float) (damageAmount * OverloadedConfig.INSTANCE.multiArmorConfig.unblockableMultiplier);
       }
 
       if (damageAmount > Integer.MAX_VALUE) return;
 
-      energyCost += damageAmount;
+      energyCost = (int) (energyCost + damageAmount);
 
       // Overflow
       if (energyCost < 0) return;

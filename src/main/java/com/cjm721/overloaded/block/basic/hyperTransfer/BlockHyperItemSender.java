@@ -24,7 +24,4 @@ public class BlockHyperItemSender extends AbstractBlockHyperSender {
   public String getType() {
     return "Item";
   }
-
-  @Override
-  public void registerModel() {}
 }

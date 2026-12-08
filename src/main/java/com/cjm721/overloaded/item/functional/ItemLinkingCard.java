@@ -3,18 +3,12 @@ package com.cjm721.overloaded.item.functional;
 import com.cjm721.overloaded.block.basic.hyperTransfer.base.AbstractBlockHyperReceiver;
 import com.cjm721.overloaded.block.basic.hyperTransfer.base.AbstractBlockHyperSender;
 import com.cjm721.overloaded.item.ModItem;
-import com.cjm721.overloaded.item.ModItems;
-import com.cjm721.overloaded.storage.GenericDataStorage;
 import com.cjm721.overloaded.tile.hyperTransfer.base.AbstractTileHyperSender;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
@@ -24,10 +18,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -144,8 +135,4 @@ public class ItemLinkingCard extends ModItem {
 
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
 }

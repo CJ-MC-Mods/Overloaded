@@ -13,9 +13,6 @@ public class BlockTeamLoader extends ModBlockTile {
     }
 
     @Override
-    public void registerModel() { }
-
-    @Override
     public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TileTeamLoader(pos,state);
     }

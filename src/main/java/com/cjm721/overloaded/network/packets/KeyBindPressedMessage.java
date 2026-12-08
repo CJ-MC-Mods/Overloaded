@@ -5,20 +5,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-import javax.annotation.Nonnull;
-import java.nio.charset.StandardCharsets;
-
 import static com.cjm721.overloaded.Overloaded.MODID;
 
-public class KeyBindPressedMessage implements CustomPacketPayload {
+public record KeyBindPressedMessage(KeyBind bind) implements CustomPacketPayload {
 
-  public static final CustomPacketPayload.Type<KeyBindPressedMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "key_pressed"));
-
-  public KeyBind getBind() {
-    return bind;
-  }
-
-  private KeyBind bind;
+  public static final Type<KeyBindPressedMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "key_pressed"));
 
   @Override
   public Type<? extends CustomPacketPayload> type() {
@@ -27,10 +18,6 @@ public class KeyBindPressedMessage implements CustomPacketPayload {
 
   public enum KeyBind {
     NO_CLIP
-  }
-
-  public KeyBindPressedMessage(KeyBind bind) {
-    this.bind = bind;
   }
 
   public static final StreamCodec<ByteBuf, KeyBindPressedMessage> STREAM_CODEC = new StreamCodec<ByteBuf, KeyBindPressedMessage>() {

@@ -2,7 +2,6 @@ package com.cjm721.overloaded.proxy;
 
 import com.cjm721.overloaded.Overloaded;
 import com.cjm721.overloaded.capabilities.CapabilityGenericDataStorage;
-import com.cjm721.overloaded.capabilities.CapabilityHyperEnergy;
 import com.cjm721.overloaded.item.ModItems;
 import com.cjm721.overloaded.item.functional.ItemMultiTool;
 import com.cjm721.overloaded.item.functional.ItemRailGun;

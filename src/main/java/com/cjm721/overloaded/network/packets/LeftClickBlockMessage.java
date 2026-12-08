@@ -8,16 +8,10 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.cjm721.overloaded.Overloaded.MODID;
 
-public class LeftClickBlockMessage implements CustomPacketPayload {
+public record LeftClickBlockMessage(BlockPos pos) implements CustomPacketPayload {
 
-  public static final CustomPacketPayload.Type<LeftClickBlockMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "left_click"));
+  public static final Type<LeftClickBlockMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "left_click"));
 
-
-  private BlockPos pos;
-
-  public LeftClickBlockMessage(BlockPos pos) {
-    this.pos = pos;
-  }
 
   public static final StreamCodec<ByteBuf, LeftClickBlockMessage> STREAM_CODEC = new StreamCodec<ByteBuf, LeftClickBlockMessage>() {
     @Override
@@ -35,10 +29,6 @@ public class LeftClickBlockMessage implements CustomPacketPayload {
       buf.writeInt(message.pos.getZ());
     }
   };
-
-  public BlockPos getPos() {
-    return pos;
-  }
 
   @Override
   public Type<? extends CustomPacketPayload> type() {

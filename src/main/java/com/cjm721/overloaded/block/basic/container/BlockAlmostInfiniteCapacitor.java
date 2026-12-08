@@ -1,6 +1,5 @@
 package com.cjm721.overloaded.block.basic.container;
 
-import com.cjm721.overloaded.block.ModBlock;
 import com.cjm721.overloaded.tile.infinity.TileAlmostInfiniteCapacitor;
 import com.cjm721.overloaded.storage.stacks.intint.LongEnergyStack;
 import net.minecraft.network.chat.Component;
@@ -9,8 +8,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockAlmostInfiniteCapacitor extends AbstractBlockHyperContainer {
@@ -23,10 +20,6 @@ public class BlockAlmostInfiniteCapacitor extends AbstractBlockHyperContainer {
   public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileAlmostInfiniteCapacitor(pos,state);
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
 
   @Override
   protected void sendPlayerStatus(Level world, BlockPos pos, Player player) {

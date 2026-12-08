@@ -1,12 +1,8 @@
 package com.cjm721.overloaded.block.basic.hyperTransfer.base;
 
-import com.cjm721.overloaded.tile.ModTiles;
-import com.cjm721.overloaded.tile.functional.TileEnergyExtractor;
 import com.cjm721.overloaded.tile.hyperTransfer.base.AbstractTileHyperSender;
-import com.cjm721.overloaded.item.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -39,7 +35,7 @@ public abstract class AbstractBlockHyperSender extends AbstractBlockHyperNode {
     if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()) {
       if (!world.isClientSide) {
         String message =
-            ((AbstractTileHyperSender) world.getBlockEntity(pos)).getRightClickMessage();
+            ((AbstractTileHyperSender<?, ?>) world.getBlockEntity(pos)).getRightClickMessage();
         player.displayClientMessage(Component.literal(message), false);
       }
       return ItemInteractionResult.SUCCESS;

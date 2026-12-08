@@ -1,10 +1,7 @@
 package com.cjm721.overloaded.util;
 
-import com.cjm721.overloaded.Overloaded;
 import com.cjm721.overloaded.config.OverloadedConfig;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -17,10 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -35,65 +29,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 
-import static net.minecraft.world.InteractionResult.*;
 import static net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
 
 public class PlayerInteractionUtil {
-
-  public static boolean tryHarvestBlock(ServerPlayer player, ServerLevel world, BlockPos pos) {
-    net.neoforged.neoforge.event.level.BlockEvent.BreakEvent exp =
-        CommonHooks.fireBlockBreak(
-            world, player.gameMode.getGameModeForPlayer(), player, pos, world.getBlockState(pos));
-    if (exp.isCanceled()) {
-      return false;
-    } else {
-      ItemStack itemstack1 = player.getMainHandItem();
-      BlockState iblockstate = world.getBlockState(pos);
-      BlockEntity tileentity = world.getBlockEntity(pos);
-      Block block = iblockstate.getBlock();
-
-      if ((block.equals(Blocks.COMMAND_BLOCK) || block.equals(Blocks.STRUCTURE_BLOCK))
-          && !player.canUseGameMasterBlocks()) {
-        world.sendBlockUpdated(pos, iblockstate, iblockstate, 3);
-        return false;
-      } else {
-        world.levelEvent(null, 2001, pos, Block.getId(iblockstate));
-        boolean flag1;
-
-        if (player.getAbilities().instabuild) {
-          flag1 = removeBlock(world, pos, player, itemstack1);
-          player.connection.send(new ClientboundBlockUpdatePacket(world, pos));
-        } else {
-
-          ItemStack itemstack2 = itemstack1.isEmpty() ? ItemStack.EMPTY : itemstack1.copy();
-          boolean flag = iblockstate.canHarvestBlock(world, pos, player);
-
-          itemstack1.mineBlock(world, iblockstate, pos, player);
-
-          flag1 = removeBlock(world, pos, player, itemstack1);
-          if (flag1 && flag) {
-            iblockstate
-                .getBlock()
-                .playerDestroy(world, player, pos, iblockstate, tileentity, itemstack2);
-          }
-        }
-
-        return flag1;
-      }
-    }
-  }
-
-  private static boolean removeBlock(
-      Level world, BlockPos pos, Player player, ItemStack itemstack) {
-    BlockState iblockstate = world.getBlockState(pos);
-    boolean flag = iblockstate.getBlock().canEntityDestroy(iblockstate, world, pos, player);
-
-    if (flag) {
-      iblockstate.getBlock().playerDestroy(world, player, pos, iblockstate, null, itemstack);
-    }
-
-    return flag;
-  }
 
   @Nonnull
   public static BlockPlaceResult placeBlock(

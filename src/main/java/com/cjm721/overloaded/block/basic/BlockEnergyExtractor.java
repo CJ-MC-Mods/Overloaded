@@ -1,7 +1,6 @@
 package com.cjm721.overloaded.block.basic;
 
 import com.cjm721.overloaded.tile.ModTiles;
-import com.cjm721.overloaded.tile.functional.TileCreativeGeneratorFE;
 import com.cjm721.overloaded.tile.functional.TileEnergyExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -10,20 +9,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockEnergyExtractor extends AbstractModBlockFacing implements EntityBlock  {
 
   public BlockEnergyExtractor(Properties properties) {
     super(properties);
-  }
-
-  @Override
-  @OnlyIn(Dist.CLIENT)
-  public void registerModel() {
-    super.registerModel();
   }
 
   @Override

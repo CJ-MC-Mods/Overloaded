@@ -5,8 +5,6 @@ import com.cjm721.overloaded.tile.hyperTransfer.TileHyperFluidReceiver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -27,8 +25,4 @@ public class BlockHyperFluidReceiver extends AbstractBlockHyperReceiver {
   public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileHyperFluidReceiver(pos, state);
   }
-
-  @Override
-  @OnlyIn(Dist.CLIENT)
-  public void registerModel() {}
 }

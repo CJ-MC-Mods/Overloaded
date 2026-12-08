@@ -9,9 +9,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
-
 public class NoClipUpdateHandler {
 
   @OnlyIn(Dist.CLIENT)
@@ -19,11 +16,11 @@ public class NoClipUpdateHandler {
     ctx
         .enqueueWork(
             () -> {
-              ArmorEventHandler.setNoClip(Minecraft.getInstance().player, message.isEnabled());
+              ArmorEventHandler.setNoClip(Minecraft.getInstance().player, message.enabled());
               Minecraft.getInstance()
                   .player
                   .displayClientMessage(
-                      Component.literal("No Clip: " + message.isEnabled()), true);
+                      Component.literal("No Clip: " + message.enabled()), true);
             });
   }
 

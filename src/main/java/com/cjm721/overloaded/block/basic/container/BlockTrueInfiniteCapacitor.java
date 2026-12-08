@@ -30,7 +30,4 @@ public class BlockTrueInfiniteCapacitor extends AbstractBlockHyperContainer {
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileTrueInfiniteCapacitor(pos,state);
   }
-
-  @Override
-  public void registerModel() {}
 }

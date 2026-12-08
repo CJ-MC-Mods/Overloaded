@@ -37,7 +37,4 @@ public class BlockTrueInfiniteTank extends AbstractBlockHyperContainer {
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileTrueInfiniteTank(pos, state);
   }
-
-  @Override
-  public void registerModel() {}
 }

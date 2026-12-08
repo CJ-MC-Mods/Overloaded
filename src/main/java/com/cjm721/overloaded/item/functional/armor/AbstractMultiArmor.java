@@ -1,7 +1,5 @@
 package com.cjm721.overloaded.item.functional.armor;
 
-import com.cjm721.overloaded.item.ModItems;
-import com.cjm721.overloaded.util.IModRegistrable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
@@ -35,7 +33,7 @@ import java.util.List;
 import static com.cjm721.overloaded.Overloaded.MODID;
 
 @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.GAME)
-public abstract class AbstractMultiArmor extends ArmorItem implements IModRegistrable, IMultiArmor {
+public abstract class AbstractMultiArmor extends ArmorItem implements IMultiArmor {
 
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
 
@@ -56,7 +54,7 @@ public abstract class AbstractMultiArmor extends ArmorItem implements IModRegist
                         map.put(ArmorItem.Type.BODY, 100);
                     }), 100,
                     SoundEvents.ARMOR_EQUIP_GENERIC,
-                    () -> Ingredient.of(),
+                    Ingredient::of,
                     List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MODID, "pure_matter"))),
                     100,
                     100));
@@ -72,7 +70,6 @@ public abstract class AbstractMultiArmor extends ArmorItem implements IModRegist
                         .fireResistant());
 
         net.minecraft.world.level.block.DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
-        ModItems.addToSecondaryInit(this);
     }
 
     @Override

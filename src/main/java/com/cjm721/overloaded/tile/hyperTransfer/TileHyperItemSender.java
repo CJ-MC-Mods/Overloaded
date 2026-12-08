@@ -13,7 +13,7 @@ import javax.annotation.Nonnull;
 
 import static com.cjm721.overloaded.capabilities.CapabilityHyperItem.BLOCK_HYPER_ITEM_HANDLER;
 
-/** {@link TileEntity That is able to receive items from a remote source} */
+/** TileEntity That is able to receive items from a remote source */
 public class TileHyperItemSender extends AbstractTileHyperSender<LongItemStack, IHyperHandlerItem> {
 
   public TileHyperItemSender(BlockPos pos, BlockState state) {

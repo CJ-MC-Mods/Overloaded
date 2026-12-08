@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
@@ -46,10 +45,6 @@ public class ItemRayGun extends PowerModItem {
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
   }
 
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public void registerModel() {}
-
   @Override
   public InteractionResultHolder<ItemStack> use(
       Level worldIn, Player playerIn, InteractionHand handIn) {
@@ -80,8 +75,7 @@ public class ItemRayGun extends PowerModItem {
     IEnergyStorage opEnergy = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
 
     if (opEnergy == null) {
-      Overloaded.logger.warn(
-          "Railgun has no Energy Capability? NBT: " + itemStack.getAttributeModifiers());
+        Overloaded.logger.warn("Railgun has no Energy Capability? NBT: {}", itemStack.getAttributeModifiers());
       return;
     }
 

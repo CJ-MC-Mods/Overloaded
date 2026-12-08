@@ -162,8 +162,6 @@ public class ClientProxy {
     event.register(
         ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath(MODID, "item/armor/multi_right_boot")));
-
-    ModItems.registerModels();
   }
 
   @SubscribeEvent

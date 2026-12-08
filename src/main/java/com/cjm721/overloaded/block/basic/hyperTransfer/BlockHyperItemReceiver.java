@@ -5,8 +5,6 @@ import com.cjm721.overloaded.tile.hyperTransfer.TileHyperItemReceiver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -27,8 +25,4 @@ public class BlockHyperItemReceiver extends AbstractBlockHyperReceiver {
   public String getType() {
     return "Item";
   }
-
-  @Override
-  @OnlyIn(Dist.CLIENT)
-  public void registerModel() {}
 }

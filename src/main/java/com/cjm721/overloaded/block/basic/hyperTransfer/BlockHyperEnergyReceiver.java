@@ -5,8 +5,6 @@ import com.cjm721.overloaded.tile.hyperTransfer.TileHyperEnergyReceiver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -27,8 +25,4 @@ public class BlockHyperEnergyReceiver extends AbstractBlockHyperReceiver {
   public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
     return new TileHyperEnergyReceiver(pos, state);
   }
-
-  @Override
-  @OnlyIn(Dist.CLIENT)
-  public void registerModel() {}
 }

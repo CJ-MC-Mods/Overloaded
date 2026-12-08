@@ -2,7 +2,6 @@ package com.cjm721.overloaded.item;
 
 import com.cjm721.overloaded.OverloadedItemGroups;
 import com.cjm721.overloaded.config.OverloadedConfig;
-import com.cjm721.overloaded.util.IModRegistrable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;

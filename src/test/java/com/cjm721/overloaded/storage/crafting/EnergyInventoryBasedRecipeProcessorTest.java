@@ -1,7 +1,5 @@
 package com.cjm721.overloaded.storage.crafting;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import org.junit.Before;

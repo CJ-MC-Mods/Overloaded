@@ -1,6 +1,5 @@
 package com.cjm721.overloaded.tile.functional;
 
-import com.cjm721.overloaded.block.ModBlocks;
 import com.cjm721.overloaded.network.menu.InstantFurnaceMenu;
 import com.cjm721.overloaded.storage.crafting.FurnaceProcessor;
 import com.cjm721.overloaded.tile.ModTiles;

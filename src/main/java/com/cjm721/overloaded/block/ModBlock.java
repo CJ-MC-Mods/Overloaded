@@ -2,22 +2,19 @@ package com.cjm721.overloaded.block;
 
 import com.cjm721.overloaded.OverloadedItemGroups;
 import com.cjm721.overloaded.config.OverloadedConfig;
-import com.cjm721.overloaded.util.IModRegistrable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import java.util.List;
 
 import static net.minecraft.world.level.block.Blocks.STONE;
 
-public abstract class ModBlock extends Block implements IModRegistrable {
+public abstract class ModBlock extends Block {
   public static Properties getDefaultProperties() {
     return Properties.ofFullCopy(STONE).strength(3);
   }
@@ -40,8 +37,4 @@ public abstract class ModBlock extends Block implements IModRegistrable {
     }
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
   }
-
-  @OnlyIn(Dist.CLIENT)
-  @Override
-  public abstract void registerModel();
 }
