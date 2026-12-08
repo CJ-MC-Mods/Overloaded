@@ -41,8 +41,8 @@ public class ResolutionConfig implements ConfigSectionHandler {
 
     multiArmorFancyModelSpec =
         builder
-            .comment("To use the fancy armor model or not. [Default: false]")
-            .define("multiArmorFancyModel", false);
+            .comment("To use the fancy armor model or not. [Default: true]")
+            .define("multiArmorFancyModel", true);
     builder.pop();
   }
 

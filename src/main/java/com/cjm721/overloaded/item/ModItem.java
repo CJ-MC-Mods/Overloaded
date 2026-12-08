@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public abstract class ModItem extends Item implements IModRegistrable {
+public abstract class ModItem extends Item {
   protected ModItem(@Nonnull Properties properties) {
     super(properties);
   }

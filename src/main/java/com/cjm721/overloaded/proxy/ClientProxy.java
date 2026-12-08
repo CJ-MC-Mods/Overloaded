@@ -3,6 +3,7 @@ package com.cjm721.overloaded.proxy;
 import com.cjm721.overloaded.Overloaded;
 import com.cjm721.overloaded.block.ModBlocks;
 import com.cjm721.overloaded.client.gui.InstantFurnaceScreen;
+import com.cjm721.overloaded.client.render.entity.AbstractRenderMultiArmor;
 import com.cjm721.overloaded.client.render.entity.RenderMultiBoots;
 import com.cjm721.overloaded.client.render.entity.RenderMultiChestplate;
 import com.cjm721.overloaded.client.render.entity.RenderMultiHelmet;
@@ -205,7 +206,7 @@ public class ClientProxy {
   }
 
   private static IClientItemExtensions armorModelExtension(
-      Supplier<HumanoidModel<?>> modelSupplier) {
+      Supplier<AbstractRenderMultiArmor> modelSupplier) {
     return new IClientItemExtensions() {
       @Override
       public @NotNull HumanoidModel<?> getHumanoidArmorModel(
@@ -216,7 +217,9 @@ public class ClientProxy {
         if (!OverloadedConfig.INSTANCE.textureResolutions.multiArmorFancyModel) {
           return original;
         }
-        return modelSupplier.get();
+        AbstractRenderMultiArmor model = modelSupplier.get();
+        model.syncFrom(original, itemStack);
+        return model;
       }
     };
   }
