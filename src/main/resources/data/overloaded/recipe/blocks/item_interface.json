@@ -16,7 +16,7 @@
       "item": "minecraft:dragon_egg"
     },
     "C": {
-      "tag": "forge:chests/wooden"
+      "tag": "c:chests/wooden"
     }
   }
 }

@@ -10,7 +10,7 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "R": {
-      "tag": "forge:chests"
+      "tag": "c:chests"
     },
     "N": {
       "item": "overloaded:nether_star_block"

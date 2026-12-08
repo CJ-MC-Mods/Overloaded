@@ -17,7 +17,7 @@
       "item": "minecraft:glass"
     },
     "D": {
-      "tag": "forge:gems/diamond"
+      "tag": "c:gems/diamond"
     }
   }
 }
