@@ -22,7 +22,9 @@ public class IntEnergyWrapper implements IEnergyStorage, IDataUpdate {
     try {
       return storage.receiveEnergy(maxReceive, simulate);
     } finally {
-      this.setStorage(storage);
+      if (!simulate) {
+        this.setStorage(storage);
+      }
     }
   }
 
@@ -32,7 +34,9 @@ public class IntEnergyWrapper implements IEnergyStorage, IDataUpdate {
     try {
       return storage.extractEnergy(maxExtract, simulate);
     } finally {
-      this.setStorage(storage);
+      if (!simulate) {
+        this.setStorage(storage);
+      }
     }
   }
 

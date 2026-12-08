@@ -62,21 +62,6 @@ public class TilePlayerInterface extends BlockEntity {
     if (placer instanceof Player) this.placer = placer.getUUID();
   }
 
-  //  @Nonnull
-  //  @Override
-  //  public <T> LazyOptional<T> getCapability(
-  //          @Nonnull Capability<T> capability, @Nullable Direction facing) {
-  //    if (this.placer != null) {
-  //      PlayerEntity player = this.getLevel().getPlayerByUUID(this.placer);
-  //
-  //      if (player != null) {
-  //        return player.getCapability(capability, facing);
-  //      }
-  //    }
-  //
-  //    return super.getCapability(capability, facing);
-  //  }
-
   public UUID getPlacer() {
     return placer;
   }

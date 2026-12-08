@@ -50,12 +50,12 @@ public class TileEnergyExtractor extends AbstractTileEntityFaceable {
       IEnergyStorage optionalReceiver =
               level.getCapability(BLOCK, te.getBlockPos(), direction.getOpposite());
 
-      if (optionalReceiver == null)
-        return;
+      if (optionalReceiver == null || !optionalReceiver.canReceive()) {
+        continue;
+      }
 
       LongEnergyStack energy = optionalStorage.take(new LongEnergyStack(Long.MAX_VALUE), false);
       if (energy.getAmount() == 0L) return;
-      if (!optionalReceiver.canReceive()) return;
 
       int acceptedAmount =
               optionalReceiver.receiveEnergy((int) Math.min(energy.getAmount(), Integer.MAX_VALUE), true);

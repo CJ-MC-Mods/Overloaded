@@ -60,10 +60,6 @@ public class TileItemInterface extends BlockEntity implements IItemHandler {
 
   @Override
   public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-    //    super.getUpdatePacket().;
-    //      CompoundTag tag = new CompoundTag();
-    //    saveAdditional(tag, this.getLevel().registryAccess());
-
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
@@ -155,10 +151,6 @@ public class TileItemInterface extends BlockEntity implements IItemHandler {
     }
     return storedItem.getCapability(Capabilities.ItemHandler.ITEM);
   }
-
-  //  public BlockCapability<?,?> getProxy() {
-  //
-  //  }
 
   public ItemStack getStoredItem() {
     return storedItem;

@@ -26,11 +26,5 @@ public class BlockHyperItemSender extends AbstractBlockHyperSender {
   }
 
   @Override
-  public void registerModel() {
-//    super.registerModel();
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/hyper_item_sender.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 }

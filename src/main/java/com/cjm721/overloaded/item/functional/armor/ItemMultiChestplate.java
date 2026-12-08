@@ -6,37 +6,10 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class ItemMultiChestplate extends AbstractMultiArmor {
 
   public ItemMultiChestplate(Properties properties) {
-    super(Type.CHESTPLATE,  properties);
-
-    //        setTranslationKey("multi_chestplate");
+    super(Type.CHESTPLATE, properties);
   }
-
-//  @Nullable
-//  @Override
-//  @OnlyIn(Dist.CLIENT)
-//  public <A extends BipedModel<?>> A getArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlotType armorSlot, A baseModel) {
-//    if (!OverloadedConfig.INSTANCE.textureResolutions.multiArmorFancyModel) {
-//      return super.getArmorModel(entityLiving, itemStack, armorSlot, baseModel);
-//    }
-//
-//    if (RenderMultiChestplate.INSTANCE == null) {
-//      RenderMultiChestplate.INSTANCE = new RenderMultiChestplate(baseModel);
-//    }
-//
-//    return (A) RenderMultiChestplate.INSTANCE;
-//  }
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/item/multi_body.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.multiArmorResolution);
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/item/multi_left_arm.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.multiArmorResolution);
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/item/multi_right_arm.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.multiArmorResolution);
-  }
+  public void registerModel() {}
 }

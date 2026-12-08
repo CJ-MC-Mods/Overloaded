@@ -30,11 +30,5 @@ public class BlockHyperFluidReceiver extends AbstractBlockHyperReceiver {
 
   @Override
   @OnlyIn(Dist.CLIENT)
-  public void registerModel() {
-    //    super.registerModel();
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/block/hyper_fluid_receiver.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 }

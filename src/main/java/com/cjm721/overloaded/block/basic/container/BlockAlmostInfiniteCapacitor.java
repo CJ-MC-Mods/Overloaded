@@ -26,16 +26,7 @@ public class BlockAlmostInfiniteCapacitor extends AbstractBlockHyperContainer {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location = new ModelResourceLocation(getRegistryName(), null);
-//    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-//
-//    ResizeableTextureGenerator.addToTextureQueue(
-//        new ResizeableTextureGenerator.ResizableTexture(
-//            new ResourceLocation(MODID, "textures/block/almost_infinite_capacitor.png"),
-//            new ResourceLocation(MODID, "textures/dynamic/blocks/almost_infinite_capacitor.png"),
-//            OverloadedConfig.INSTANCE.textureResolutions.blockResolution));
-  }
+  public void registerModel() {}
 
   @Override
   protected void sendPlayerStatus(Level world, BlockPos pos, Player player) {

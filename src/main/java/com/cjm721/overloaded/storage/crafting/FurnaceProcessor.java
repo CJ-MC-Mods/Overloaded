@@ -46,12 +46,4 @@ public class FurnaceProcessor extends EnergyInventoryBasedRecipeProcessor {
   public IItemHandler outputIItemHandler() {
     return outputSubset;
   }
-
-  //  @Override
-  //  public @UnknownNullability CompoundTag serializeNBT(HolderLookup.Provider provider) {
-  //    return null;
-  //  }
-  //
-  //  @Override
-  //  public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {}
 }

@@ -26,14 +26,7 @@ public class BlockCreativeGenerator extends ModBlockTile {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location = new ModelResourceLocation(getRegistryName(), "inventory");
-//    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/creative_generator.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 
   @Override
   public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {

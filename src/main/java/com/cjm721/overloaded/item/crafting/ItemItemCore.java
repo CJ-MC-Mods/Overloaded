@@ -12,12 +12,5 @@ public class ItemItemCore extends ModItem {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location = new ModelResourceLocation(getRegistryName(), null);
-//    //        ModelLoader.setCustomModelResourceLocation(this, 0, location);
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/item/item_core.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 }

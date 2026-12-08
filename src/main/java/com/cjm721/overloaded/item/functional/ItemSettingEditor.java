@@ -29,13 +29,5 @@ public class ItemSettingEditor extends ModItem {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //    ModelResourceLocation location =
-    //        new ModelResourceLocation(new ResourceLocation(MODID, "settings_editor"), null);
-    //    //        ModelLoader.setCustomModelResourceLocation(this, 0, location);
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/item/settings_editor.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 }

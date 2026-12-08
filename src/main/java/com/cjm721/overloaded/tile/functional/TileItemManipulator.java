@@ -1,5 +1,6 @@
 package com.cjm721.overloaded.tile.functional;
 
+import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.tile.ModTiles;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -42,8 +43,9 @@ public class TileItemManipulator extends BlockEntity {
 
   @Override
   protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+    super.loadAdditional(compound, registries);
     if (compound.contains("Item")) {
-      itemStack.deserializeNBT(registries, (CompoundTag) compound.get("Item"));
+      itemStack.deserializeNBT(registries, compound.getCompound("Item"));
     }
 
     if (compound.contains("Energy")) {
@@ -60,7 +62,7 @@ public class TileItemManipulator extends BlockEntity {
   }
 
   public void tick() {
-    if (this.getLevel().isClientSide) {
+    if (this.getLevel().isClientSide || !OverloadedConfig.INSTANCE.developmentConfig.wipStuff) {
       return;
     }
 

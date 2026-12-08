@@ -1,8 +1,11 @@
 package com.cjm721.overloaded.storage.crafting;
 
 import com.cjm721.overloaded.util.IDataUpdate;
+import com.cjm721.overloaded.util.NBTHelper;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -18,7 +21,7 @@ import java.util.function.Supplier;
 
 // TODO Re-Generic this again
 public abstract class EnergyInventoryBasedRecipeProcessor
-    implements IItemHandlerModifiable, IEnergyStorage {
+    implements IItemHandlerModifiable, IEnergyStorage, INBTSerializable<CompoundTag> {
 
   //  private final T recipeType;
   private final Supplier<Level> worldSupplier;
@@ -69,11 +72,11 @@ public abstract class EnergyInventoryBasedRecipeProcessor
 
   public NonNullList<ItemStack> getItemsForMenu() {
     NonNullList<ItemStack> items = NonNullList.withSize(slots + slots, ItemStack.EMPTY);
-    for (int i = 0; i < input.size(); i++) {
+    for (int i = 0; i < Math.min(slots, input.size()); i++) {
       items.set(i, input.get(i));
     }
-    for (int i = 0; i < output.size(); i++) {
-      items.set(i + input.size(), output.get(i));
+    for (int i = 0; i < Math.min(slots, output.size()); i++) {
+      items.set(i + slots, output.get(i));
     }
     return items;
   }
@@ -236,32 +239,29 @@ public abstract class EnergyInventoryBasedRecipeProcessor
   @Nonnull
   @Override
   public ItemStack extractItem(int slot, int amount, boolean simulate) {
-    if (!simulate) {
-      return ContainerHelper.removeItem(
-          slot < slots ? input : output, slot < slots ? slot : slot - slots, amount);
+    List<ItemStack> targetList = slot < slots ? input : output;
+    int listSlot = slot < slots ? slot : slot - slots;
+
+    if (listSlot < 0 || listSlot >= targetList.size()) {
+      return ItemStack.EMPTY;
     }
+
     ItemStack toReturn;
-    if (slot < slots) {
-      if (input.size() > slot) {
-        toReturn = input.get(slot);
-      } else {
-        toReturn = ItemStack.EMPTY;
+    if (!simulate) {
+      toReturn = ContainerHelper.removeItem(targetList, listSlot, amount);
+      if (targetList.get(listSlot).isEmpty()) {
+        targetList.remove(listSlot);
       }
-    } else if (slot - slots < output.size()) {
-      toReturn = output.get(slot - slots);
+      if (!toReturn.isEmpty()) {
+        if (slot >= slots) {
+          // Output was modified, may be able to process more items now
+          tryProcessRecipes(!isOnServer());
+        }
+        dataUpdate.dataUpdated();
+      }
     } else {
-      toReturn = ItemStack.EMPTY;
-    }
-    toReturn = toReturn.copy();
-
-    toReturn.setCount(Math.min(toReturn.getCount(), amount));
-
-    if (!simulate && toReturn.getCount() != 0) {
-      if (slot >= slots) {
-        // Output was modified, may be able to process more items now
-        tryProcessRecipes(!isOnServer());
-      }
-      dataUpdate.dataUpdated();
+      toReturn = targetList.get(listSlot).copy();
+      toReturn.setCount(Math.min(toReturn.getCount(), amount));
     }
     return toReturn;
   }
@@ -281,28 +281,27 @@ public abstract class EnergyInventoryBasedRecipeProcessor
     return slot < slots;
   }
 
-  //  @Override
-  //  public CompoundTag serializeNBT() {
-  //    CompoundTag storage = new CompoundTag();
-  //    storage.put("Input", NBTHelper.serializeItems(input));
-  //    storage.put("Output", NBTHelper.serializeItems(output));
-  //    storage.putInt("Energy", currentEnergy);
-  //    return storage;
-  //  }
-  //
-  //  @Override
-  //  public void deserializeNBT(CompoundTag nbt) {
-  //    if (nbt.contains("Input")) {
-  //      input = NBTHelper.deserializeItems(nbt.getList("Input", 10));
-  //    }
-  //
-  //    if (nbt.contains("Output")) {
-  //      output = NBTHelper.deserializeItems(nbt.getList("Output", 10));
-  //    }
-  //
-  //    currentEnergy = nbt.getInt("Energy");
-  //  }
-  //
+  @Override
+  public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    CompoundTag storage = new CompoundTag();
+    storage.put("Input", NBTHelper.serializeItems(input, provider));
+    storage.put("Output", NBTHelper.serializeItems(output, provider));
+    storage.putInt("Energy", currentEnergy);
+    return storage;
+  }
+
+  @Override
+  public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    if (nbt.contains("Input")) {
+      input = NBTHelper.deserializeItems(nbt.getList("Input", Tag.TAG_COMPOUND), provider);
+    }
+
+    if (nbt.contains("Output")) {
+      output = NBTHelper.deserializeItems(nbt.getList("Output", Tag.TAG_COMPOUND), provider);
+    }
+
+    currentEnergy = nbt.getInt("Energy");
+  }
   public void setCurrentEnergy(int energy) {
     this.currentEnergy = energy;
   }
@@ -373,19 +372,6 @@ public abstract class EnergyInventoryBasedRecipeProcessor
     }
 
     return inventory.getItem(0);
-    //    NonNullList<ItemStack> leftOvers = recipe.getRemainingItems(inventory);
-    //
-    //    if (leftOvers.isEmpty() || leftOvers.stream().allMatch(ItemStack::isEmpty)) {
-    //      return ItemStack.EMPTY;
-    //    }
-    //    if (leftOvers.size() > 1) {
-    //      Overloaded.logger.warn(
-    //          "Deleting Item due to to many recipe leftovers. Items: "
-    //              + leftOvers.subList(1, leftOvers.size() - 1).stream()
-    //              .map(ItemStack::toString)
-    //              .collect(Collectors.joining(",")));
-    //    }
-    //    return leftOvers.get(0);
   }
 
   abstract int energyCostPerRecipeOperation(RecipeHolder<SmeltingRecipe> recipe);

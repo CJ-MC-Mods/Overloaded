@@ -7,7 +7,9 @@ import com.cjm721.overloaded.tile.ModTiles;
 import com.cjm721.overloaded.util.IDataUpdate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -105,20 +107,19 @@ public class TileInstantFurnace extends BaseContainerBlockEntity implements IDat
     throw new RuntimeException("clear is called");
   }
 
-  //  @Override
-  //  public void load(@Nonnull BlockState state, @Nonnull CompoundTag compound) {
-  //    super.load(state, compound);
-  //    if (compound.contains("Processor")) {
-  //      processingStorage.deserializeNBT((CompoundTag) compound.get("Processor"));
-  //    }
-  //  }
-  //
-  ////  @Override
-  //  @Nonnull
-  //  public CompoundTag save(CompoundTag compound) {
-  //    compound.put("Processor", processingStorage.serializeNBT());
-  //    return super.save(compound);
-  //  }
+  @Override
+  protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+    super.loadAdditional(compound, registries);
+    if (compound.contains("Processor")) {
+      processingStorage.deserializeNBT(registries, compound.getCompound("Processor"));
+    }
+  }
+
+  @Override
+  protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+    super.saveAdditional(compound, registries);
+    compound.put("Processor", processingStorage.serializeNBT(registries));
+  }
 
   @Override
   public void dataUpdated() {

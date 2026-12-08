@@ -1,9 +1,9 @@
 package com.cjm721.overloaded.client.render.tile;
 
-import com.cjm721.overloaded.tile.functional.TileItemInterface;
 import com.cjm721.overloaded.tile.functional.TilePlayerInterface;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -47,8 +47,9 @@ public class PlayerInterfaceRenderer implements BlockEntityRenderer<TilePlayerIn
     Player player = te.getLevel().getPlayerByUUID(uuid);
 
     if (player == null) {
-      if (!uuid.equals(uuidCache)) {
+      if (!uuid.equals(uuidCache) || stackCache == null) {
         uuidCache = uuid;
+        stackCache = new ItemStack(Items.PLAYER_HEAD);
         stackCache.set(
             DataComponents.PROFILE,
             new ResolvableProfile(Optional.empty(), Optional.of(uuid), new PropertyMap()));
@@ -78,8 +79,8 @@ public class PlayerInterfaceRenderer implements BlockEntityRenderer<TilePlayerIn
     matrixStack.scale(.2f, .2f, .2f);
 
     matrixStack.pushPose();
-    //      long angle = (System.currentTimeMillis() / 10) % 360;
-    // matrixStack.mulPose(new Quaternion(Vector3f.YN, angle, true));
+    long angle = (System.currentTimeMillis() / 10) % 360;
+    matrixStack.mulPose(Axis.YP.rotationDegrees(angle));
     Minecraft.getInstance().getEntityRenderDispatcher().setRenderShadow(false);
     Minecraft.getInstance()
         .getEntityRenderDispatcher()

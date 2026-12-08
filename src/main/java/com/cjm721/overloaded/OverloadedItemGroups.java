@@ -1,10 +1,12 @@
 package com.cjm721.overloaded;
 
 import com.cjm721.overloaded.block.ModBlocks;
+import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.item.ModItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -23,8 +25,23 @@ public class OverloadedItemGroups {
             .icon(() -> new ItemStack(ModBlocks.creativeGenerator.get()))
             //Add your items to the tab.
             .displayItems((params, output) -> {
-                ModItems.ITEMS.getEntries().forEach(entry -> output.accept(entry.get()));
+                boolean showWip = OverloadedConfig.INSTANCE.developmentConfig.wipStuff;
+                ModItems.ITEMS.getEntries().forEach(entry -> {
+                    Item item = entry.get();
+                    if (showWip || !isWipItem(item)) {
+                        output.accept(item);
+                    }
+                });
             })
             .build()
     );
+
+    public static boolean isWipItem(Item item) {
+        return item == ModItems.energyShield.get()
+                || item == ModItems.amountSelector.get()
+                || item == ModBlocks.matterPurifier.asItem()
+                || item == ModBlocks.teamLoader.asItem()
+                || item == ModBlocks.itemManipulator.asItem()
+                || item == ModBlocks.energyInjectorChest.asItem();
+    }
 }

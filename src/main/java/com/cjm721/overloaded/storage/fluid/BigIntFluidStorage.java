@@ -75,13 +75,13 @@ public class BigIntFluidStorage implements IHyperHandlerFluid, INBTSerializable<
     }
 
     BigInteger takingAmount = BigInteger.valueOf(stack.amount);
+    BigInteger takenAmount = storedFluid.amount.min(takingAmount);
 
     LongFluidStack toReturn =
-        new LongFluidStack(
-            storedFluid.fluidStack, storedFluid.amount.min(takingAmount).longValueExact());
+        new LongFluidStack(storedFluid.fluidStack, takenAmount.longValueExact());
 
     if (doAction) {
-      storedFluid.amount = storedFluid.amount.subtract(takingAmount);
+      storedFluid.amount = storedFluid.amount.subtract(takenAmount);
       if (storedFluid.amount.equals(BigInteger.ZERO)) storedFluid.fluidStack = null;
       dataUpdate.dataUpdated();
     }
@@ -92,9 +92,14 @@ public class BigIntFluidStorage implements IHyperHandlerFluid, INBTSerializable<
   @Override
   @Nonnull
   public LongFluidStack give(@Nonnull LongFluidStack fluidStack, boolean doAction) {
+    if (fluidStack.fluidStack == null || fluidStack.fluidStack.isEmpty() || fluidStack.amount <= 0) {
+      return fluidStack;
+    }
+
     if (storedFluid.fluidStack == null) {
       if (doAction) {
-        storedFluid.fluidStack = fluidStack.fluidStack;
+        storedFluid.fluidStack = fluidStack.fluidStack.copy();
+        storedFluid.amount = BigInteger.valueOf(fluidStack.amount);
         dataUpdate.dataUpdated();
       }
       return LongFluidStack.EMPTY_STACK;

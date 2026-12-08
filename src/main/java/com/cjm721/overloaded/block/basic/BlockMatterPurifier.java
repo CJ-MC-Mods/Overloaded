@@ -16,10 +16,7 @@ public class BlockMatterPurifier extends ModBlockTile {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location = new ModelResourceLocation(getRegistryName(), "inventory");
-    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-  }
+  public void registerModel() {}
 
   @Override
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

@@ -48,15 +48,7 @@ public class ItemRayGun extends PowerModItem {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //    ModelResourceLocation location =
-    //        new ModelResourceLocation(new ResourceLocation(MODID, "ray_gun"), null);
-    //    //    ModelLoader.setCustomModelResourceLocation(this, 0, location);
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/item/ray_gun.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 
   @Override
   public InteractionResultHolder<ItemStack> use(
@@ -70,7 +62,7 @@ public class ItemRayGun extends PowerModItem {
             playerIn.getEyePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaTicks()),
             playerIn.getViewVector(Minecraft.getInstance().getTimer().getGameTimeDeltaTicks()),
             playerIn,
-            OverloadedConfig.INSTANCE.railGun.maxRange);
+            OverloadedConfig.INSTANCE.rayGun.maxRange);
 
     if (ray != null) {
       PacketDistributor.sendToServer(new RayGunMessage(ray.getLocation()));

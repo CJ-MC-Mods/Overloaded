@@ -82,15 +82,7 @@ public class ItemRailGun extends PowerModItem {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //    ModelResourceLocation location =
-    //        new ModelResourceLocation(new ResourceLocation(MODID, "railgun"), null);
-    //    //    ModelLoader.setCustomModelResourceLocation(this, 0, location);
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/item/railgun.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 
   @Override
   public InteractionResultHolder<ItemStack> use(
@@ -135,9 +127,10 @@ public class ItemRailGun extends PowerModItem {
         int powerDelta =
             Long.signum(Math.round(event.getScrollDeltaY()))
                 * OverloadedConfig.INSTANCE.railGun.stepEnergy;
-        if (InputConstants.isKeyDown(
-            Minecraft.getInstance().getWindow().getWindow(),
-            ClientProxy.railGun100x.getKey().getValue())) {
+        if (ClientProxy.railGun100x != null
+            && InputConstants.isKeyDown(
+                Minecraft.getInstance().getWindow().getWindow(),
+                ClientProxy.railGun100x.getKey().getValue())) {
           powerDelta *= 100;
         }
         PacketDistributor.sendToServer(new RailGunSettingsMessage(powerDelta));
@@ -185,7 +178,7 @@ public class ItemRailGun extends PowerModItem {
     double amount = OverloadedConfig.INSTANCE.railGun.damagePerRF * energyExtracted;
     if (entity == null || !entity.isAlive()) {
       return;
-    } else if (player.distanceTo(entity) > OverloadedConfig.INSTANCE.rayGun.maxRange) {
+    } else if (player.distanceTo(entity) > OverloadedConfig.INSTANCE.railGun.maxRange) {
       player.displayClientMessage(Component.literal("Target out of range."), true);
     } else if (entity.hurt(
         new DamageSource(
@@ -235,7 +228,4 @@ public class ItemRailGun extends PowerModItem {
         Component.literal("Power usage set to: " + NumberFormat.getInstance().format(power)), true);
     player.getInventory().setChanged();
   }
-
-  //  @EventBusSubscriber(value = Dist.CLIENT, modid = MODID, bus = EventBusSubscriber.Bus.GAME)
-  //  private static class ClientSideEvents {}
 }

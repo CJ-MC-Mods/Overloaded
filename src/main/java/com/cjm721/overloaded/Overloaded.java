@@ -1,6 +1,7 @@
 package com.cjm721.overloaded;
 
 import com.cjm721.overloaded.block.ModBlocks;
+import com.cjm721.overloaded.capabilities.CapabilityGenericDataStorage;
 import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.item.ModItems;
 import com.cjm721.overloaded.network.menu.ModMenus;
@@ -43,8 +44,7 @@ public class Overloaded {
     ModTiles.BLOCK_ENTITY_TYPES.register(modEventBus);
     ARMOR_MATERIALS.register(modEventBus);
     DATA_COMPONENTS.register(modEventBus);
-
-    //    proxy.registerEvents();
+    CapabilityGenericDataStorage.ATTACHMENT_TYPES.register(modEventBus);
   }
 
   private void commonSetup(final FMLCommonSetupEvent event) {}

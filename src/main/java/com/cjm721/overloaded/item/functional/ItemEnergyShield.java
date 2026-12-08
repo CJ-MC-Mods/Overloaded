@@ -1,13 +1,34 @@
 package com.cjm721.overloaded.item.functional;
 
+import com.cjm721.overloaded.Overloaded;
+import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.item.ModItem;
+import com.cjm721.overloaded.storage.energy.IHyperHandlerEnergy;
+import com.cjm721.overloaded.storage.stacks.intint.LongEnergyStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 
 import javax.annotation.Nonnull;
+import java.text.NumberFormat;
+import java.util.List;
+
+import static com.cjm721.overloaded.capabilities.CapabilityHyperEnergy.ITEM_HYPER_ENERGY_HANDLER;
 
 public class ItemEnergyShield extends ModItem {
 
@@ -15,112 +36,129 @@ public class ItemEnergyShield extends ModItem {
   private final long initialUseCost = 10000L;
 
   public ItemEnergyShield(Properties properties) {
-    super(properties.stacksTo(1).durability(500));
+    super(properties.stacksTo(1));
     DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
   }
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location =
-//        new ModelResourceLocation(new ResourceLocation(MODID, "energy_shield"), null);
-    //    ModelLoader.setCustomModelResourceLocation(this, 0, location);
+  public void registerModel() {}
+
+  @Override
+  @Nonnull
+  public UseAnim getUseAnimation(@Nonnull ItemStack stack) {
+    return UseAnim.BLOCK;
   }
 
-//  @Override
-//  @Nonnull
-//  public UseAction getUseAnimation(ItemStack stack) {
-//    //        return EnumAction.BLOCK;
-//
-//    //        if(energy.amount == constantUseCost) {
-//    System.out.println("Blocking");
-//    return UseAction.BLOCK;
-//    //        }
-//    //        System.out.println("None");
-//    //        return EnumAction.NONE;
-//  }
+  @Override
+  public int getUseDuration(@Nonnull ItemStack stack, @Nonnull LivingEntity entity) {
+    return 72000;
+  }
 
-//  @Override
-//  public int getUseDuration(ItemStack stack) {
-//    return 72000;
-//  }
-//
-//  @Override
-//  @Nonnull
-//  public InteractionResult useOn(ItemUseContext context) {
-//    if (!context.getLevel().isClientSide) {
-//      System.out.println("On Item Use");
-//      LazyOptional<IHyperHandlerEnergy> opHandler = context.getItemInHand().getCapability(HYPER_ENERGY_HANDLER);
-//      if(!opHandler.isPresent()) {
-//        Overloaded.logger.warn("EnergyShield has no HyperEnergy Capability? NBT: " + context.getItemInHand().getTag());
-//        return InteractionResult.FAIL;
-//      }
-//      IHyperHandlerEnergy handler = opHandler.orElseThrow(() -> new RuntimeException("Impossible Condition"));
-//      LongEnergyStack energy = handler.take(new LongEnergyStack(constantUseCost), true);
-//      if (energy.amount == constantUseCost) {
-//        System.out.println("On Item Use Success");
-//        return InteractionResult.SUCCESS;
-//      }
-//
-//      return InteractionResult.FAIL;
-//    }
-//
-//    return InteractionResult.PASS;
-//  }
-//
-//  @Override
-//  public void onUsingTick(ItemStack stack, LivingEntity player, int count) {
-//    if (player.isBlocking()) {
-//      System.out.println("On Using Tick Blocking: " + count);
-//      return;
-//    }
-//    System.out.println("On Using Tick Not Blocking: " + count);
-//  }
-//
-//  @Nonnull
-//  @Override
-//  public ActionResult<ItemStack> use(
-//      World worldIn, PlayerEntity playerIn, @Nonnull Hand handIn) {
-//    ItemStack itemstack = playerIn.getItemInHand(handIn);
-//    playerIn.startUsingItem(handIn);
-//
-//    LazyOptional<IHyperHandlerEnergy> opHandler = itemstack.getCapability(HYPER_ENERGY_HANDLER);
-//    if(!opHandler.isPresent()) {
-//      Overloaded.logger.warn("EnergyShield has no HyperEnergy Capability? NBT: " + itemstack.getTag());
-//      return new ActionResult<>(InteractionResult.FAIL, itemstack);
-//    }
-//
-//    IHyperHandlerEnergy handler = opHandler.orElseThrow(() -> new RuntimeException("Impossible Condition"));
-//
-//    LongEnergyStack energy = handler.take(new LongEnergyStack(initialUseCost), true);
-//    if (energy.amount == initialUseCost) {
-//      System.out.println("Right click Success");
-//      return new ActionResult<>(InteractionResult.SUCCESS, itemstack);
-//    } else {
-//      System.out.println("Right click FAIL");
-//      return new ActionResult<>(InteractionResult.FAIL, itemstack);
-//    }
-//  }
-//
-//  @Nullable
-//  @Override
-//  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-//    return new LongEnergyWrapper(stack);
-//  }
-//
-//  @OnlyIn(Dist.CLIENT)
-//  @Override
-//  public void appendHoverText(
-//      ItemStack stack, @Nullable World worldIn, List<ITextComponent> tooltip, ITooltipFlag flagIn) {
-//    stack
-//        .getCapability(HYPER_ENERGY_HANDLER)
-//        .ifPresent(
-//            handler ->
-//                tooltip.add(
-//                    Component.literal("Energy Stored: " + handler.status().getAmount())));
-//
-//    super.appendHoverText(stack, worldIn, tooltip, flagIn);
-//  }
+  @Override
+  public boolean canPerformAction(@Nonnull ItemStack stack, @Nonnull ItemAbility itemAbility) {
+    return ItemAbilities.DEFAULT_SHIELD_ACTIONS.contains(itemAbility);
+  }
+
+  @Override
+  @Nonnull
+  public InteractionResult useOn(@Nonnull UseOnContext context) {
+    if (!OverloadedConfig.INSTANCE.developmentConfig.wipStuff) {
+      return InteractionResult.FAIL;
+    }
+    if (!context.getLevel().isClientSide) {
+      IHyperHandlerEnergy handler = context.getItemInHand().getCapability(ITEM_HYPER_ENERGY_HANDLER);
+      if (handler == null) {
+        Overloaded.logger.warn("EnergyShield has no HyperEnergy Capability");
+        return InteractionResult.FAIL;
+      }
+      LongEnergyStack energy = handler.take(new LongEnergyStack(constantUseCost), true);
+      if (energy.getAmount() == constantUseCost) {
+        return InteractionResult.SUCCESS;
+      }
+
+      return InteractionResult.FAIL;
+    }
+
+    return InteractionResult.PASS;
+  }
+
+  @Override
+  public void onUseTick(@Nonnull Level level, @Nonnull LivingEntity entity, @Nonnull ItemStack stack, int remainingUseTicks) {
+    if (!OverloadedConfig.INSTANCE.developmentConfig.wipStuff) {
+      entity.stopUsingItem();
+      return;
+    }
+    if (!level.isClientSide && entity.isBlocking()) {
+      IHyperHandlerEnergy handler = stack.getCapability(ITEM_HYPER_ENERGY_HANDLER);
+      if (handler != null) {
+        LongEnergyStack energy = handler.take(new LongEnergyStack(constantUseCost), true);
+        if (energy.getAmount() < constantUseCost) {
+          entity.stopUsingItem();
+        }
+      }
+    }
+  }
+
+  @Nonnull
+  @Override
+  public InteractionResultHolder<ItemStack> use(
+      @Nonnull Level worldIn, @Nonnull Player playerIn, @Nonnull InteractionHand handIn) {
+    ItemStack itemstack = playerIn.getItemInHand(handIn);
+    if (!OverloadedConfig.INSTANCE.developmentConfig.wipStuff) {
+      return InteractionResultHolder.fail(itemstack);
+    }
+    IHyperHandlerEnergy handler = itemstack.getCapability(ITEM_HYPER_ENERGY_HANDLER);
+    if (handler == null) {
+      Overloaded.logger.warn("EnergyShield has no HyperEnergy Capability");
+      return InteractionResultHolder.fail(itemstack);
+    }
+
+    LongEnergyStack energy = handler.take(new LongEnergyStack(initialUseCost), !worldIn.isClientSide);
+    if (energy.getAmount() == initialUseCost) {
+      playerIn.startUsingItem(handIn);
+      return InteractionResultHolder.consume(itemstack);
+    } else {
+      return InteractionResultHolder.fail(itemstack);
+    }
+  }
+
+  @Override
+  public void appendHoverText(
+      @Nonnull ItemStack stack,
+      @Nonnull TooltipContext context,
+      @Nonnull List<Component> tooltip,
+      @Nonnull TooltipFlag flagIn) {
+    IHyperHandlerEnergy handler = stack.getCapability(ITEM_HYPER_ENERGY_HANDLER);
+    if (handler != null) {
+      tooltip.add(
+          Component.literal(
+              "Energy Stored: " + NumberFormat.getInstance().format(handler.status().getAmount())));
+    }
+
+    super.appendHoverText(stack, context, tooltip, flagIn);
+  }
+
+  @Override
+  public boolean isBarVisible(@Nonnull ItemStack stack) {
+    return true;
+  }
+
+  @Override
+  public int getBarWidth(@Nonnull ItemStack stack) {
+    IHyperHandlerEnergy handler = stack.getCapability(ITEM_HYPER_ENERGY_HANDLER);
+    if (handler == null) {
+      return 0;
+    }
+    return Math.round(13.0F * (handler.status().getAmount() / (float) Long.MAX_VALUE));
+  }
+
+  @Override
+  public int getBarColor(@Nonnull ItemStack stack) {
+    IHyperHandlerEnergy handler = stack.getCapability(ITEM_HYPER_ENERGY_HANDLER);
+    float f = handler == null ? 0.0F : (handler.status().getAmount() / (float) Long.MAX_VALUE);
+    return Mth.hsvToRgb(Math.max(0.0F, f) / 3.0F, 1.0F, 1.0F);
+  }
 
   @Override
   public boolean shouldCauseReequipAnimation(
@@ -133,15 +171,4 @@ public class ItemEnergyShield extends ModItem {
   public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
     return oldStack.getItem() != newStack.getItem();
   }
-
-//  @Nullable
-//  @Override
-//  public CompoundTag getShareTag(ItemStack stack) {
-//    return stack.getTag();
-//  }
-//
-//  @Override
-//  public boolean verifyTagAfterLoad(CompoundTag nbt) {
-//    return false;
-//  }
 }

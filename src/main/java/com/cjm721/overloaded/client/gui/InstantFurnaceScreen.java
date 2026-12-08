@@ -30,13 +30,13 @@ public class InstantFurnaceScreen extends AbstractContainerScreen<InstantFurnace
 
   @Override
   protected void renderBg(GuiGraphics matrixStack, float partialTicks, int x, int y) {
-    //    this.minecraft.getTextureManager().bindForSetup(INSTANT_FURNACE_GUI_TEXTURES);
     int i = this.leftPos;
     int j = this.topPos;
 
     matrixStack.blit(INSTANT_FURNACE_GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
 
-    double percent = this.menu.getPowerFromTE() / (double) this.menu.getMaxPowerFromTE();
+    int maxPower = this.menu.getMaxPowerFromTE();
+    double percent = maxPower <= 0 ? 0.0 : this.menu.getPowerFromTE() / (double) maxPower;
 
     matrixStack.blit(
         INSTANT_FURNACE_GUI_TEXTURES,
@@ -51,14 +51,5 @@ public class InstantFurnaceScreen extends AbstractContainerScreen<InstantFurnace
 
     matrixStack.drawString(
         this.font, text, this.leftPos + 90 - this.font.width(text) / 2, this.topPos + 80, 0xFFFFFF);
-    //    this.font.drawInBatch(text,this.leftPos + this.imageWidth / 2.0f - this.font.width(text) /
-    // 2.0f,this.topPos + 80,
-    //            0);
-    //    this.font.draw(
-    //        matrixStack,
-    //        text,
-    //        this.leftPos + this.imageWidth / 2.0f - this.font.width(text) / 2.0f,
-    //        this.topPos + 80,
-    //        0);
   }
 }

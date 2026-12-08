@@ -28,7 +28,7 @@ public class TileMatterPurifier extends BlockEntity implements IItemHandler {
   }
 
   public void tick() {
-    if (this.getLevel().isClientSide) {
+    if (this.getLevel().isClientSide || !OverloadedConfig.INSTANCE.developmentConfig.wipStuff) {
       return;
     }
 

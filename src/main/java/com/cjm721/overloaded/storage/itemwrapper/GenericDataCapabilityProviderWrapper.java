@@ -7,45 +7,59 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.HashMap;
 import java.util.Map;
 
 public class GenericDataCapabilityProviderWrapper implements IGenericDataStorage {
   @Nonnull private final ItemStack stack;
-  @Nonnull private final GenericDataStorage.GenericData data;
+  @Nonnull private final Map<String, Integer> integerMap = new HashMap<>();
+  @Nonnull private final Map<String, Boolean> booleanMap = new HashMap<>();
+  @Nonnull private final Map<String, Double> doubleMap = new HashMap<>();
+  @Nonnull private final Map<String, Float> floatMap = new HashMap<>();
 
   public GenericDataCapabilityProviderWrapper(@Nonnull ItemStack stack) {
     this.stack = stack;
-    this.data =
-        this.stack.getOrDefault(ModItems.GENERIC_DATA, new GenericDataStorage.GenericData());
+    suggestUpdate();
   }
 
   @Override
   public @NotNull Map<String, Integer> getIntegerMap() {
-    return data.integerMap();
+    return integerMap;
   }
 
   @Override
   public @NotNull Map<String, Boolean> getBooleanMap() {
-    return data.booleanMap();
+    return booleanMap;
   }
 
   @Override
   public @NotNull Map<String, Double> getDoubleMap() {
-    return data.doubleMap();
+    return doubleMap;
   }
 
   @Override
   public @NotNull Map<String, Float> getFloatMap() {
-    return data.floatMap();
+    return floatMap;
   }
 
   @Override
   public void suggestUpdate() {
-    this.stack.getOrDefault(ModItems.GENERIC_DATA, new GenericDataStorage.GenericData());
+    GenericDataStorage.GenericData data =
+        this.stack.getOrDefault(ModItems.GENERIC_DATA, GenericDataStorage.GenericData.EMPTY);
+    integerMap.clear();
+    integerMap.putAll(data.integerMap());
+    booleanMap.clear();
+    booleanMap.putAll(data.booleanMap());
+    doubleMap.clear();
+    doubleMap.putAll(data.doubleMap());
+    floatMap.clear();
+    floatMap.putAll(data.floatMap());
   }
 
   @Override
   public void suggestSave() {
-    this.stack.set(ModItems.GENERIC_DATA, data);
+    this.stack.set(
+        ModItems.GENERIC_DATA,
+        new GenericDataStorage.GenericData(integerMap, booleanMap, doubleMap, floatMap));
   }
 }

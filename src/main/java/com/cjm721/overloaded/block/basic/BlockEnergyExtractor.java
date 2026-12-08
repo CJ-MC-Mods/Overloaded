@@ -24,10 +24,6 @@ public class BlockEnergyExtractor extends AbstractModBlockFacing implements Enti
   @OnlyIn(Dist.CLIENT)
   public void registerModel() {
     super.registerModel();
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/energy_extractor.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
   }
 
   @Override

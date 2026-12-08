@@ -1,6 +1,7 @@
 package com.cjm721.overloaded.client.gui;
 
 import com.cjm721.overloaded.client.gui.button.GenericSlider;
+import com.cjm721.overloaded.client.gui.button.GuiPositiveFloatTextField;
 import com.cjm721.overloaded.client.gui.button.ToggleButton;
 import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.item.functional.armor.ItemMultiHelmet;
@@ -30,8 +31,8 @@ public class MultiArmorGuiScreen extends net.minecraft.client.gui.screens.Screen
   private GenericSlider flightSpeed;
   private GenericSlider groundSpeed;
   private ToggleButton noClipFlightLock;
-  //  private GuiPositiveFloatTextField flightSpeedTextBox;
-  //  private GuiPositiveFloatTextField groundSpeedTextBox;
+  private GuiPositiveFloatTextField flightSpeedTextBox;
+  private GuiPositiveFloatTextField groundSpeedTextBox;
   private ToggleButton flightEnabled;
   private ToggleButton feedEnabled;
   private ToggleButton healEnabled;
@@ -108,18 +109,18 @@ public class MultiArmorGuiScreen extends net.minecraft.client.gui.screens.Screen
                 (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxFlightSpeed,
                 flightSpeedValue,
                 "Flight Speed:"));
-    //    this.flightSpeedTextBox =
-    //        addRenderableWidget(
-    //            new EditBox(
-    //                this.font,
-    //                this.flightSpeed.getX(),
-    //                this.flightSpeed.getY(),
-    //                this.flightSpeed.getWidth(),
-    //                this.flightSpeed.getHeight(),
-    //                flightSpeedValue,
-    //                0,
-    //                (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxFlightSpeed));
-    //    this.flightSpeedTextBox.setVisible(false);
+    this.flightSpeedTextBox =
+        addRenderableWidget(
+            new GuiPositiveFloatTextField(
+                this.font,
+                this.flightSpeed.getX(),
+                this.flightSpeed.getY(),
+                this.flightSpeed.getWidth(),
+                this.flightSpeed.getHeight(),
+                flightSpeedValue,
+                0,
+                (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxFlightSpeed));
+    this.flightSpeedTextBox.setVisible(false);
     this.flightEnabled =
         addRenderableWidget(
             new ToggleButton(
@@ -138,18 +139,18 @@ public class MultiArmorGuiScreen extends net.minecraft.client.gui.screens.Screen
                 (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxGroundSpeed,
                 groundSpeedValue,
                 "Ground Speed:"));
-    //    this.groundSpeedTextBox =
-    //        addRenderableWidget(
-    //            new GuiPositiveFloatTextField(
-    //                this.font,
-    //                this.groundSpeed.x,
-    //                this.groundSpeed.y,
-    //                this.groundSpeed.getWidth(),
-    //                this.groundSpeed.getHeight(),
-    //                groundSpeedValue,
-    //                0,
-    //                (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxGroundSpeed));
-    //    this.groundSpeedTextBox.setVisible(false);
+    this.groundSpeedTextBox =
+        addRenderableWidget(
+            new GuiPositiveFloatTextField(
+                this.font,
+                this.groundSpeed.getX(),
+                this.groundSpeed.getY(),
+                this.groundSpeed.getWidth(),
+                this.groundSpeed.getHeight(),
+                groundSpeedValue,
+                0,
+                (float) OverloadedConfig.INSTANCE.multiArmorConfig.maxGroundSpeed));
+    this.groundSpeedTextBox.setVisible(false);
 
     this.feedEnabled =
         addRenderableWidget(
@@ -207,53 +208,56 @@ public class MultiArmorGuiScreen extends net.minecraft.client.gui.screens.Screen
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-    //    this.flightSpeedTextBox.mouseClicked(mouseX, mouseY, mouseButton);
-    //    this.groundSpeedTextBox.mouseClicked(mouseX, mouseY, mouseButton);
+    if (mouseButton == 1 && this.flightSpeed != null && this.groundSpeed != null) {
+      if (this.flightSpeed.visible) {
+        this.flightSpeedTextBox.setVisible(true);
+        this.flightSpeed.visible = false;
+        this.flightSpeedTextBox.setValue(
+            Float.toString((float) this.flightSpeed.getEffectiveValue()));
 
-    //    switch (mouseButton) {
-    //      case 0: // Left Click
-    //        break;
-    //      case 1: // Right Click
-    //        if (this.flightSpeed.visible) {
-    //          this.flightSpeedTextBox.setVisible(true);
-    //          this.flightSpeed.visible = false;
-    //
-    //          this.flightSpeedTextBox.setValue(
-    //              Float.toString((float) this.flightSpeed.getEffectiveValue()));
-    //
-    //          this.groundSpeedTextBox.setVisible(true);
-    //          this.groundSpeed.visible = false;
-    //
-    //          this.groundSpeedTextBox.setValue(
-    //              Float.toString((float) this.groundSpeed.getEffectiveValue()));
-    //        } else {
-    //          this.flightSpeedTextBox.setVisible(false);
-    //          this.flightSpeed.visible = true;
-    //
-    //          this.flightSpeed.setBasedOnEffectiveValue(this.flightSpeedTextBox.getFloatValue());
-    //
-    //          this.groundSpeedTextBox.setVisible(false);
-    //          this.groundSpeed.visible = true;
-    //
-    //          this.groundSpeed.setBasedOnEffectiveValue(this.groundSpeedTextBox.getFloatValue());
-    //        }
-    //        break;
-    //      case 2: // Middle Click
-    //        break;
-    //    }
+        this.groundSpeedTextBox.setVisible(true);
+        this.groundSpeed.visible = false;
+        this.groundSpeedTextBox.setValue(
+            Float.toString((float) this.groundSpeed.getEffectiveValue()));
+      } else {
+        this.flightSpeedTextBox.setVisible(false);
+        this.flightSpeed.visible = true;
+        this.flightSpeed.setBasedOnEffectiveValue(this.flightSpeedTextBox.getFloatValue());
+
+        this.groundSpeedTextBox.setVisible(false);
+        this.groundSpeed.visible = true;
+        this.groundSpeed.setBasedOnEffectiveValue(this.groundSpeedTextBox.getFloatValue());
+      }
+      return true;
+    }
     return super.mouseClicked(mouseX, mouseY, mouseButton);
   }
 
   @Override
   public boolean charTyped(char typedChar, int keyCode) {
-    //    if (this.flightSpeedTextBox.textboxKeyTyped(typedChar, keyCode)) {
-    //      this.flightSpeed.setBasedOnEffectiveValue(this.flightSpeedTextBox.getFloatValue());
-    //    }
-    //
-    //    if (this.groundSpeedTextBox.textboxKeyTyped(typedChar, keyCode)) {
-    //      this.groundSpeed.setBasedOnEffectiveValue(this.groundSpeedTextBox.getFloatValue());
-    //    }
+    boolean handled = super.charTyped(typedChar, keyCode);
+    if (handled && this.flightSpeedTextBox != null && this.groundSpeedTextBox != null) {
+      if (this.flightSpeedTextBox.isFocused()) {
+        this.flightSpeed.setBasedOnEffectiveValue(this.flightSpeedTextBox.getFloatValue());
+      }
+      if (this.groundSpeedTextBox.isFocused()) {
+        this.groundSpeed.setBasedOnEffectiveValue(this.groundSpeedTextBox.getFloatValue());
+      }
+    }
+    return handled;
+  }
 
-    return super.charTyped(typedChar, keyCode);
+  @Override
+  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    boolean handled = super.keyPressed(keyCode, scanCode, modifiers);
+    if (handled && this.flightSpeedTextBox != null && this.groundSpeedTextBox != null) {
+      if (this.flightSpeedTextBox.isFocused()) {
+        this.flightSpeed.setBasedOnEffectiveValue(this.flightSpeedTextBox.getFloatValue());
+      }
+      if (this.groundSpeedTextBox.isFocused()) {
+        this.groundSpeed.setBasedOnEffectiveValue(this.groundSpeedTextBox.getFloatValue());
+      }
+    }
+    return handled;
   }
 }

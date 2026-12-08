@@ -1,7 +1,8 @@
 package com.cjm721.overloaded.proxy;
 
 import com.cjm721.overloaded.Overloaded;
-import com.cjm721.overloaded.item.ModItem;
+import com.cjm721.overloaded.capabilities.CapabilityGenericDataStorage;
+import com.cjm721.overloaded.capabilities.CapabilityHyperEnergy;
 import com.cjm721.overloaded.item.ModItems;
 import com.cjm721.overloaded.item.functional.ItemMultiTool;
 import com.cjm721.overloaded.item.functional.ItemRailGun;
@@ -12,12 +13,13 @@ import com.cjm721.overloaded.network.handler.KeyBindPressedHandler;
 import com.cjm721.overloaded.network.handler.NoClipUpdateHandler;
 import com.cjm721.overloaded.network.handler.PlayerMessageHandler;
 import com.cjm721.overloaded.network.packets.*;
-import com.cjm721.overloaded.storage.GenericDataStorage;
 import com.cjm721.overloaded.storage.itemwrapper.GenericDataCapabilityProviderWrapper;
 import com.cjm721.overloaded.storage.itemwrapper.IntEnergyWrapper;
+import com.cjm721.overloaded.storage.itemwrapper.LongEnergyWrapper;
 import com.cjm721.overloaded.tile.ModTiles;
 import com.cjm721.overloaded.tile.functional.TileInstantFurnace;
 import com.cjm721.overloaded.tile.functional.TileItemInterface;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,8 +31,10 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.List;
 import java.util.Optional;
 
+import static com.cjm721.overloaded.capabilities.CapabilityGenericDataStorage.GENERIC_DATA_STORAGE_ENTITY;
 import static com.cjm721.overloaded.capabilities.CapabilityGenericDataStorage.GENERIC_DATA_STORAGE_ITEM;
 import static com.cjm721.overloaded.capabilities.CapabilityHyperEnergy.BLOCK_HYPER_ENERGY_HANDLER;
+import static com.cjm721.overloaded.capabilities.CapabilityHyperEnergy.ITEM_HYPER_ENERGY_HANDLER;
 import static com.cjm721.overloaded.capabilities.CapabilityHyperFluid.BLOCK_HYPER_FLUID_HANDLER;
 import static com.cjm721.overloaded.capabilities.CapabilityHyperItem.BLOCK_HYPER_ITEM_HANDLER;
 
@@ -74,12 +78,17 @@ public class CommonProxy {
         RailGunSettingsMessage.TYPE,
         RailGunSettingsMessage.STREAM_CODEC,
         new PlayerMessageHandler<>(ItemRailGun::handleSettingsMessage)::accept);
-    registrar.playToServer(
+    registrar.playToClient(
         NoClipStatusMessage.TYPE, NoClipStatusMessage.STREAM_CODEC, NoClipUpdateHandler::accept);
   }
 
   @SubscribeEvent
   public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+    event.registerBlockEntity(
+        Capabilities.EnergyStorage.BLOCK,
+        ModTiles.creativeGeneratorFE.get(),
+        (entity, side) -> entity);
+
     event.registerBlockEntity(
         Capabilities.EnergyStorage.BLOCK,
         ModTiles.almostInfiniteCapacitor.get(),
@@ -154,6 +163,21 @@ public class CommonProxy {
         (item, voidContext) -> new GenericDataCapabilityProviderWrapper(item),
         ModItems.customHelmet.get(),
         ModItems.railgun.get());
+
+    event.registerItem(
+        Capabilities.EnergyStorage.ITEM,
+        (item, voidContext) -> new LongEnergyWrapper(item),
+        ModItems.energyShield.get());
+
+    event.registerItem(
+        ITEM_HYPER_ENERGY_HANDLER,
+        (item, voidContext) -> new LongEnergyWrapper(item),
+        ModItems.energyShield.get());
+
+    event.registerEntity(
+        GENERIC_DATA_STORAGE_ENTITY,
+        EntityType.PLAYER,
+        (player, voidContext) -> player.getData(CapabilityGenericDataStorage.GENERIC_DATA));
   }
 
   @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -216,41 +240,4 @@ public class CommonProxy {
   private static <T> EntityCapability<T, Void> cast(EntityCapability<?, ?> cap) {
     return (EntityCapability<T, Void>) cap;
   }
-
-  //  public void commonSetup(FMLCommonSetupEvent event) {
-  //    CapabilityGenericDataStorage.register();
-  //
-  //    neoforged.EVENT_BUS.register(new ArmorEventHandler());
-  //  }
-  //
-  //  public void registerEvents() {
-  //    FMLJavaModLoadingContext.get().getModEventBus().addGenericListener(Fluid.class,
-  // this::registerFluids);
-  //    FMLJavaModLoadingContext.get().getModEventBus().addGenericListener(Item.class,
-  // this::registerItems);
-  //    FMLJavaModLoadingContext.get().getModEventBus().addGenericListener(BlockEntityType.class,
-  // this::registerTileEntity);
-  //    FMLJavaModLoadingContext.get().getModEventBus().addGenericListener(ContainerType.class,
-  // this::registerContainers);
-  //  }
-  //
-  //  private void registerFluids(RegistryEvent.Register<Fluid> event) {
-  //    ModFluids.init(event.getRegistry());
-  //  }
-  //
-  //
-  //  private void registerItems(RegistryEvent.Register<Item> event) {
-  //    ModItems.init();
-  //
-  //    event.getRegistry().registerAll(itemToRegister.toArray(new Item[0]));
-  //  }
-  //
-  //  private void registerTileEntity(RegistryEvent.Register<BlockEntityType<?>> event) {
-  //    ModTiles.init(event.getRegistry());
-  //  }
-  //
-  //  private void registerContainers(RegistryEvent.Register<ContainerType<?>> event) {
-  //    ModContainers.init(event.getRegistry());
-  //  }
-
 }

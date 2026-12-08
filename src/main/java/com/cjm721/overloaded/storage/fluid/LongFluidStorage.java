@@ -166,6 +166,8 @@ public class LongFluidStorage
 
   @Override
   public boolean isFluidValid(int i, @Nonnull FluidStack fluidStack) {
-    return (storedFluid.fluidStack == null ? FluidStack.EMPTY : storedFluid.fluidStack).isFluidEqual(fluidStack);
+    return storedFluid.fluidStack == null
+        || storedFluid.fluidStack.isEmpty()
+        || fluidsAreEqual(storedFluid.fluidStack, fluidStack);
   }
 }

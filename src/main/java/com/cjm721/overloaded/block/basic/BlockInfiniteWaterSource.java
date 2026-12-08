@@ -31,15 +31,7 @@ public class BlockInfiniteWaterSource extends ModBlock implements EntityBlock {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location =
-//        new ModelResourceLocation(new ResourceLocation(MODID, "infinite_water_source"), null);
-//    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/infinite_water_source.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 
   @Override
   @Nonnull

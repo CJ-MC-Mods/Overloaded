@@ -76,7 +76,7 @@ public class BlockInstantFurnace extends ModBlockContainer {
   @Override
   public void onRemove(
       BlockState oldState, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-    if (oldState.is(newState.getBlock())) {
+    if (!oldState.is(newState.getBlock())) {
       BlockEntity te = world.getBlockEntity(pos);
 
       if (te instanceof TileInstantFurnace) {
@@ -88,6 +88,8 @@ public class BlockInstantFurnace extends ModBlockContainer {
       } else {
         super.onRemove(oldState, world, pos, newState, isMoving);
       }
+    } else {
+      super.onRemove(oldState, world, pos, newState, isMoving);
     }
   }
 

@@ -67,6 +67,10 @@ public class BigIntItemStorage implements IHyperHandlerItem, INBTSerializable<Co
   @Override
   public LongItemStack take(@Nonnull LongItemStack stack, boolean doAction) {
     if (storedItem.itemStack.isEmpty()) return LongItemStack.EMPTY_STACK;
+    if (!stack.getItemStack().isEmpty()
+        && !ItemStack.isSameItemSameComponents(storedItem.itemStack, stack.getItemStack())) {
+      return LongItemStack.EMPTY_STACK;
+    }
 
     long result = storedItem.amount.min(BigInteger.valueOf(stack.getAmount())).longValueExact();
     LongItemStack toReturn = new LongItemStack(storedItem.itemStack, result);

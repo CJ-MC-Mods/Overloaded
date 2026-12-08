@@ -1,8 +1,8 @@
 package com.cjm721.overloaded.client.render.tile;
 
 import com.cjm721.overloaded.tile.functional.TileItemInterface;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -49,12 +49,8 @@ public class ItemInterfaceRenderer implements BlockEntityRenderer<TileItemInterf
 
     matrixStack.pushPose();
     long angle = (System.currentTimeMillis() / 10) % 360;
-    // TODO add back spinning
-    //    matrixStack.rotateAround(new Quaternionf(new
-    // AxisAngle4f((float)angle,0.0f,0.0f,0.0f)),0.0f,0.5f,1.0f);
-    //    matrixStack.mulPose();
+    matrixStack.mulPose(Axis.YP.rotationDegrees(angle));
 
-    //    RenderSystem.enableLighting();
     Minecraft.getInstance()
         .getItemRenderer()
         .renderStatic(
@@ -66,7 +62,6 @@ public class ItemInterfaceRenderer implements BlockEntityRenderer<TileItemInterf
             bufferSource,
             te.getLevel(),
             0);
-    //  RenderSystem.disableLighting();
     matrixStack.popPose();
     matrixStack.popPose();
   }

@@ -2,42 +2,49 @@ package com.cjm721.overloaded.item.functional.armor;
 
 import com.cjm721.overloaded.item.ModItems;
 import com.cjm721.overloaded.util.IModRegistrable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.ArmorMaterial;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import java.text.NumberFormat;
-import java.util.*;
+import java.util.EnumMap;
+import java.util.List;
 
 import static com.cjm721.overloaded.Overloaded.MODID;
 
+@EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.GAME)
 public abstract class AbstractMultiArmor extends ArmorItem implements IModRegistrable, IMultiArmor {
 
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
 
-    private static final UUID[] ARMOR_MODIFIERS =
-            new UUID[]{
-                    UUID.fromString("d5764ecb-e212-448f-a472-bb0c41fbccc9"),
-                    UUID.fromString("8814d238-8af0-4639-aa27-1822720375e1"),
-                    UUID.fromString("7148eab4-7390-43f6-a675-9931750dbde3"),
-                    UUID.fromString("7a1424b3-faca-4026-b104-9b3c81bdddee")
+    private static final ResourceLocation[] ARMOR_HEALTH_MODIFIERS =
+            new ResourceLocation[]{
+                    ResourceLocation.fromNamespaceAndPath(MODID, "armor_health_boots"),
+                    ResourceLocation.fromNamespaceAndPath(MODID, "armor_health_leggings"),
+                    ResourceLocation.fromNamespaceAndPath(MODID, "armor_health_chestplate"),
+                    ResourceLocation.fromNamespaceAndPath(MODID, "armor_health_helmet")
             };
     public static final Holder<ArmorMaterial> pureMatter =
             ARMOR_MATERIALS.register("multi_armor", () -> new ArmorMaterial(
@@ -50,7 +57,7 @@ public abstract class AbstractMultiArmor extends ArmorItem implements IModRegist
                     }), 100,
                     SoundEvents.ARMOR_EQUIP_GENERIC,
                     () -> Ingredient.of(),
-                    List.of(),
+                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MODID, "pure_matter"))),
                     100,
                     100));
 
@@ -82,77 +89,65 @@ public abstract class AbstractMultiArmor extends ArmorItem implements IModRegist
     }
 
     @Override
-    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
+    public int getEnchantmentValue() {
         return 15;
     }
 
     @Override
-    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return stack.getCount() == 1 && super.supportsEnchantment(stack, enchantment);
+    public boolean isEnchantable(@Nonnull ItemStack stack) {
+        return stack.getMaxStackSize() == 1;
     }
 
-//    @Override
-//    public double getDurabilityForDisplay(ItemStack stack) {
-//        LazyOptional<IEnergyStorage> optionalStorage = stack.getCapability(ENERGY);
-//
-//        if (optionalStorage.isPresent()) {
-//            return 1D
-//                    - optionalStorage
-//                    .map(energy -> energy.getEnergyStored() / (double) energy.getMaxEnergyStored())
-//                    .orElseThrow(() -> new RuntimeException("Impossible Condition"));
-//        }
-//        return 1D;
-//    }
-//
-//    @Nullable
-//    @Override
-//    public CompoundTag getShareTag(ItemStack stack) {
-//        return stack.getTag();
-//    }
-//
-//    @Nullable
-//    @Override
-//    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-//        return new CapabilityContainer()
-//                .addCapability(collectCapabilities(new LinkedList<>(), stack, nbt));
-//    }
-//
-//    Collection<ICapabilityProvider> collectCapabilities(
-//            @Nonnull Collection<ICapabilityProvider> collection,
-//            ItemStack stack,
-//            @Nullable CompoundTag nbt) {
-//        collection.add(new IntEnergyWrapper(stack));
-//
-//        return collection;
-//    }
-
-//  @Override
-//  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(
-//      EquipmentSlotType slot, ItemStack stack) {
-//    Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create(super.getAttributeModifiers(slot, stack));
-//    if (slot == this.getSlot()) {
-//      multimap.put(
-//          Attributes.MAX_HEALTH,
-//          new AttributeModifier(
-//              ARMOR_MODIFIERS[slot.getIndex()],
-//              "Max Health",
-//              hasPower(stack) ? this.getDefense() / 2.0 : 0,
-//              AttributeModifier.Operation.ADDITION));
-//    }
-//    return multimap;
-//  }
-
-    private boolean hasPower(ItemStack stack) {
-        return stack.getCapability(Capabilities.EnergyStorage.ITEM).getEnergyStored() > 0;
+    @Override
+    public boolean isBarVisible(@Nonnull ItemStack stack) {
+        return true;
     }
 
-//    @Override
-//    @Nonnull
-//    public ITextComponent getName(@Nonnull ItemStack stack) {
-//        ITextComponent name = super.getName(stack);
-//        name.getStyle().applyFormat(TextFormatting.GOLD);
-//        return name;
-//    }
+    @Override
+    public int getBarWidth(@Nonnull ItemStack stack) {
+        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (storage == null || storage.getMaxEnergyStored() <= 0) {
+            return 0;
+        }
+        return Math.round(13.0F * storage.getEnergyStored() / (float) storage.getMaxEnergyStored());
+    }
+
+    @Override
+    public int getBarColor(@Nonnull ItemStack stack) {
+        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        float f = storage == null || storage.getMaxEnergyStored() <= 0
+                ? 0.0F
+                : Math.max(0.0F, (float) storage.getEnergyStored() / (float) storage.getMaxEnergyStored());
+        return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
+    }
+
+    @SubscribeEvent
+    public static void onItemAttributeModifiers(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof AbstractMultiArmor armor) {
+            int slotIndex = armor.getEquipmentSlot().getIndex();
+            if (slotIndex >= 0 && slotIndex < ARMOR_HEALTH_MODIFIERS.length && hasPower(stack)) {
+                event.addModifier(
+                        Attributes.MAX_HEALTH,
+                        new AttributeModifier(
+                                ARMOR_HEALTH_MODIFIERS[slotIndex],
+                                armor.getDefense() / 2.0,
+                                AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.bySlot(armor.getEquipmentSlot()));
+            }
+        }
+    }
+
+    private static boolean hasPower(ItemStack stack) {
+        IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        return storage != null && storage.getEnergyStored() > 0;
+    }
+
+    @Override
+    @Nonnull
+    public Component getName(@Nonnull ItemStack stack) {
+        return super.getName(stack).copy().withStyle(ChatFormatting.GOLD);
+    }
 
     @Override
     public boolean isFoil(@Nonnull ItemStack stack) {

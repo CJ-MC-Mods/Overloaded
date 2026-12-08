@@ -84,6 +84,15 @@ public class ModItems {
                       // The codec to read/write the data across the network
                       .networkSynchronized(EnergyStored.STREAM_CODEC));
 
+  public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>>
+      STORED_LONG_ENERGY =
+          DATA_COMPONENTS.registerComponentType(
+              "stored_long_energy",
+              builder ->
+                  builder
+                      .persistent(Codec.LONG)
+                      .networkSynchronized(ByteBufCodecs.VAR_LONG));
+
   public static final DeferredHolder<
           DataComponentType<?>, DataComponentType<GenericDataStorage.GenericData>>
       GENERIC_DATA =

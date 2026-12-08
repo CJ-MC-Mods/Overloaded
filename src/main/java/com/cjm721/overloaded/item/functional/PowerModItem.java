@@ -2,6 +2,7 @@ package com.cjm721.overloaded.item.functional;
 
 import com.cjm721.overloaded.item.ModItem;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -24,55 +25,37 @@ abstract class PowerModItem extends ModItem {
 
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-
-    @Nullable IEnergyStorage energy = stack
-            .getCapability(Capabilities.EnergyStorage.ITEM, null);
-    if (energy != null)
-                tooltipComponents.add(
-                    Component.literal(
-                        "Energy Stored: "
-                            + NumberFormat.getInstance().format(energy.getEnergyStored())));
+    @Nullable IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM, null);
+    if (energy != null) {
+      tooltipComponents.add(
+          Component.literal(
+              "Energy Stored: " + NumberFormat.getInstance().format(energy.getEnergyStored())));
+    }
 
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
   }
 
-//  @Override
-//  public boolean canBeDepleted() {
-//    return false;
-//  }
-//
-//  @Override
-//  public boolean showDurabilityBar(ItemStack p_showDurabilityBar_1_) {
-//    return true;
-//  }
-//
-//  @Override
-//  public double getDurabilityForDisplay(ItemStack stack) {
-//    return stack
-//        .getCapability(ENERGY, null)
-//        .map(storage -> 1D - storage.getEnergyStored() / (double) storage.getMaxEnergyStored())
-//        .orElse(1D);
-//  }
-//
-//  @Nullable
-//  @Override
-//  public CompoundTag getShareTag(ItemStack stack) {
-//    return stack.getTag();
-//  }
-//
-//  @Nullable
-//  @Override
-//  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-//    return new CapabilityContainer()
-//        .addCapability(collectCapabilities(new LinkedList<>(), stack, nbt));
-//  }
-//
-//  Collection<ICapabilityProvider> collectCapabilities(
-//      @Nonnull Collection<ICapabilityProvider> collection,
-//      ItemStack stack,
-//      @Nullable CompoundTag nbt) {
-//    collection.add(new IntEnergyWrapper(stack));
-//
-//    return collection;
-//  }
+  @Override
+  public boolean isBarVisible(ItemStack stack) {
+    return true;
+  }
+
+  @Override
+  public int getBarWidth(ItemStack stack) {
+    IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM, null);
+    if (storage == null || storage.getMaxEnergyStored() <= 0) {
+      return 0;
+    }
+    return Math.round(13.0F * storage.getEnergyStored() / (float) storage.getMaxEnergyStored());
+  }
+
+  @Override
+  public int getBarColor(ItemStack stack) {
+    IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM, null);
+    float f =
+        storage == null || storage.getMaxEnergyStored() <= 0
+            ? 0.0F
+            : Math.max(0.0F, (float) storage.getEnergyStored() / (float) storage.getMaxEnergyStored());
+    return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
+  }
 }

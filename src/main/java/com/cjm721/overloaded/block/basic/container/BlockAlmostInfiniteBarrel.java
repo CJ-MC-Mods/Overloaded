@@ -21,18 +21,7 @@ public class BlockAlmostInfiniteBarrel extends AbstractBlockHyperContainer {
 
     @OnlyIn(Dist.CLIENT)
     @Override
-    public void registerModel() {
-//    ModelResourceLocation location =
-//        new ModelResourceLocation(new ResourceLocation(MODID, "almost_infinite_barrel"), null);
-//    //            ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0,
-//    // location);
-//
-//    ResizeableTextureGenerator.addToTextureQueue(
-//        new ResizeableTextureGenerator.ResizableTexture(
-//            new ResourceLocation(MODID, "textures/block/almost_infinite_barrel.png"),
-//            new ResourceLocation(MODID, "textures/dynamic/blocks/almost_infinite_barrel.png"),
-//            OverloadedConfig.INSTANCE.textureResolutions.blockResolution));
-    }
+    public void registerModel() {}
 
     @Override
     protected void sendPlayerStatus(Level world, BlockPos pos, Player player) {

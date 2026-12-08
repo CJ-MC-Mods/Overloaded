@@ -30,10 +30,5 @@ public class BlockHyperEnergySender extends AbstractBlockHyperSender {
 
   @Override
   @OnlyIn(Dist.CLIENT)
-  public void registerModel() {
-//    super.registerModel();
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/hyper_energy_sender.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 }

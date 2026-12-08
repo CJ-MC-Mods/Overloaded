@@ -12,12 +12,5 @@ public class ItemEnergyCore extends ModItem {
 
   @Override
   @OnlyIn(Dist.CLIENT)
-  public void registerModel() {
-//    ModelResourceLocation location = new ModelResourceLocation(getRegistryName(), null);
-//    //        ModelLoader.setCustomModelResourceLocation(this, 0, location);
-//
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/item/energy_core.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 }

@@ -26,13 +26,7 @@ public class BlockItemInterface extends ModBlock implements EntityBlock {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, new
-    // ModelResourceLocation(getRegistryName(), null));
-//    ImageUtil.registerDynamicTexture(
-//        new ResourceLocation(MODID, "textures/block/item_interface.png"),
-//        OverloadedConfig.INSTANCE.textureResolutions.blockResolution);
-  }
+  public void registerModel() {}
 
   @Override
   public @org.jetbrains.annotations.Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

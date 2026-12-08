@@ -13,9 +13,5 @@ public class BlockNetherStar extends ModBlock {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location =
-//        new ModelResourceLocation(new ResourceLocation(MODID, "nether_star_block"), null);
-    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-  }
+  public void registerModel() {}
 }

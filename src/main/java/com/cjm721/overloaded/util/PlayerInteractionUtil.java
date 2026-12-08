@@ -78,10 +78,6 @@ public class PlayerInteractionUtil {
           }
         }
 
-        // Drop experience
-        //        if (!player.isCreative() && flag1 && exp > 0) {
-        //          iblockstate.getBlock().popExperience(world, player.blockPosition(), exp);
-        //        }
         return flag1;
       }
     }
@@ -212,7 +208,7 @@ public class PlayerInteractionUtil {
                     .getViewVector(partialTicks)
                     .scale(OverloadedConfig.INSTANCE.multiToolConfig.reach)
                     .add(player.getEyePosition(partialTicks)),
-                ClipContext.Block.COLLIDER,
+                ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE,
                 player));
   }

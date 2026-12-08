@@ -29,17 +29,7 @@ public class BlockAlmostInfiniteTank extends AbstractBlockHyperContainer {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-//    ModelResourceLocation location =
-//        new ModelResourceLocation(new ResourceLocation(MODID, "almost_infinite_tank"), null);
-//    //        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(this), 0, location);
-//
-//    ResizeableTextureGenerator.addToTextureQueue(
-//        new ResizeableTextureGenerator.ResizableTexture(
-//            new ResourceLocation(MODID, "textures/block/almost_infinite_tank.png"),
-//            new ResourceLocation(MODID, "textures/dynamic/blocks/almost_infinite_tank.png"),
-//            OverloadedConfig.INSTANCE.textureResolutions.blockResolution));
-  }
+  public void registerModel() {}
 
   @Override
   public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

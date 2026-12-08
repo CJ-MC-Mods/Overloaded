@@ -119,7 +119,7 @@ public abstract class AbstractTileHyperSender<T extends IHyperType, H extends IH
         continue;
       }
 
-      H cap = partner.getLevel().getCapability(capability, te.getBlockPos(), side.getOpposite());
+      H cap = this.getLevel().getCapability(capability, te.getBlockPos(), side.getOpposite());
 
       if (cap == null) {
         continue;

@@ -8,6 +8,7 @@ import com.cjm721.overloaded.network.packets.RightClickBlockMessage;
 import com.cjm721.overloaded.util.BlockBreakResult;
 import com.cjm721.overloaded.util.BlockPlaceResult;
 import com.cjm721.overloaded.util.PlayerInteractionUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -42,7 +44,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -61,9 +62,6 @@ public class ItemMultiTool extends PowerModItem {
 
   public ItemMultiTool(Properties properties) {
     super(properties);
-    //            .addToolType(ToolType.AXE, Integer.MAX_VALUE)
-    //            .addToolType(ToolType.PICKAXE, Integer.MAX_VALUE)
-    //            .addToolType(ToolType.SHOVEL, Integer.MAX_VALUE));
   }
 
   private static double getDistance(@Nonnull LivingEntity entityLiving, @Nonnull BlockPos pos) {
@@ -93,6 +91,7 @@ public class ItemMultiTool extends PowerModItem {
       int unbreaking) {
     BlockState state = worldIn.getBlockState(blockPos);
 
+    int breakCost = 0;
     if (!player.getAbilities().instabuild) {
       float hardness = state.getDestroySpeed(worldIn, blockPos);
       if (hardness < 0) {
@@ -104,7 +103,7 @@ public class ItemMultiTool extends PowerModItem {
       if (Float.isInfinite(floatBreakCost) || Float.isNaN(floatBreakCost))
         return BlockBreakResult.FAIL_ENERGY;
 
-      int breakCost = Math.round(floatBreakCost);
+      breakCost = Math.round(floatBreakCost);
 
       if (breakCost < 0 || energy.getEnergyStored() < breakCost) {
         return BlockBreakResult.FAIL_ENERGY;
@@ -129,7 +128,9 @@ public class ItemMultiTool extends PowerModItem {
     }
 
     boolean result = worldIn.destroyBlock(blockPos, true, player);
-    //    boolean result = PlayerInteractionUtil.tryHarvestBlock(player, worldIn, blockPos);
+    if (result && !player.getAbilities().instabuild && breakCost > 0) {
+      energy.extractEnergy(breakCost, false);
+    }
     return result ? BlockBreakResult.SUCCESS : BlockBreakResult.FAIL_REMOVE;
   }
 
@@ -199,32 +200,25 @@ public class ItemMultiTool extends PowerModItem {
     }
   }
 
-  //  @Override
-  //  public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-  //    return enchantment != null && enchantment.category == EnchantmentType.DIGGER;
-  //  }
-  //
-  //  @Override
-  //  public int getItemEnchantability(ItemStack stack) {
-  //    return 15;
-  //  }
-  //
-  //  @Override
-  //  public boolean isEnchantable(@Nonnull ItemStack stack) {
-  //    return stack.getCount() == 1;
-  //  }
+  @Override
+  public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+    return super.supportsEnchantment(stack, enchantment)
+        || enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE));
+  }
+
+  @Override
+  public int getEnchantmentValue() {
+    return 15;
+  }
+
+  @Override
+  public boolean isEnchantable(@Nonnull ItemStack stack) {
+    return stack.getMaxStackSize() == 1;
+  }
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //    ModelResourceLocation location =
-    //        new ModelResourceLocation(new ResourceLocation(MODID, "multi_tool"), null);
-    //    //        ModelLoader.setCustomModelResourceLocation(this, 0, location);
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/item/multi_tool.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 
   @Override
   public void appendHoverText(
@@ -285,9 +279,9 @@ public class ItemMultiTool extends PowerModItem {
           new RightClickBlockMessage(
               context.getClickedPos(),
               context.getClickedFace(),
-              (float) context.getClickLocation().x,
-              (float) context.getClickLocation().y,
-              (float) context.getClickLocation().z));
+              (float) (context.getClickLocation().x - context.getClickedPos().getX()),
+              (float) (context.getClickLocation().y - context.getClickedPos().getY()),
+              (float) (context.getClickLocation().z - context.getClickedPos().getZ())));
     }
     return InteractionResult.SUCCESS;
   }
@@ -298,7 +292,7 @@ public class ItemMultiTool extends PowerModItem {
     if (level.isClientSide) {
       BlockHitResult result =
           PlayerInteractionUtil.getBlockPlayerLookingAtClient(
-              player, Minecraft.getInstance().getTimer().getGameTimeDeltaTicks());
+              player, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
       if (result.getType() == HitResult.Type.BLOCK) {
         PacketDistributor.sendToServer(
             new RightClickBlockMessage(
@@ -426,18 +420,11 @@ public class ItemMultiTool extends PowerModItem {
     return BuiltInRegistries.ITEM.getOptional(multiTool.get(ModItems.SELECTED_ITEM));
   }
 
-  //  @Override
-  public boolean canHarvestBlock(ItemStack stack, BlockState state) {
-    return true;
+  @Override
+  @Nonnull
+  public Component getName(@Nonnull ItemStack stack) {
+    return super.getName(stack).copy().withStyle(ChatFormatting.GOLD);
   }
-
-  //  @Override
-  //  @Nonnull
-  //  public ITextComponent getName(@Nonnull ItemStack stack) {
-  //    ITextComponent text = super.getName(stack);
-  //    text.getStyle().applyFormat(TextFormatting.GOLD);
-  //    return text;
-  //  }
 
   @EventBusSubscriber(value = Dist.CLIENT, modid = MODID, bus = EventBusSubscriber.Bus.GAME)
   public static class ClientSideEvents {
@@ -464,7 +451,7 @@ public class ItemMultiTool extends PowerModItem {
         Player entityLiving = event.getEntity();
         BlockHitResult result =
             PlayerInteractionUtil.getBlockPlayerLookingAtClient(
-                entityLiving, Minecraft.getInstance().getTimer().getGameTimeDeltaTicks());
+                entityLiving, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (result.getType() != HitResult.Type.MISS)
           leftClickOnBlockClient(result.getBlockPos()); // result.getHitVec()
       }
@@ -478,27 +465,6 @@ public class ItemMultiTool extends PowerModItem {
     static ResourceKey<Level> world;
     static BlockPos pos;
     static UUID uuid;
-
-    //    @SubscribeEvent(priority = EventPriority.LOW)
-    //    public static void blocksDropped(@Nonnull BlockDropsEvent event) {
-    //      if (!enabled
-    //          || event.getLevel().isClientSide()
-    //          || !event.getPos().equals(pos)
-    //          || uuid == null) {
-    //        return;
-    //      }
-    //
-    //      Player player = event.getLevel().getPlayerByUUID(uuid);
-    //      if (player == null) {
-    //        return;
-    //      }
-    //
-    //      event.getDrops().forEach(itemEntity -> itemEntity.playerTouch(player));
-    //      event.getDrops().get(0).getItem().
-    //      //      if (!itemEntity.isAlive()) {
-    //      //        event.setCanceled(true);
-    //      //      }
-    //    }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void teleportDrops(@Nonnull EntityJoinLevelEvent event) {

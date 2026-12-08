@@ -1,12 +1,10 @@
 package com.cjm721.overloaded.storage;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
@@ -33,6 +31,9 @@ public class GenericDataStorage implements IGenericDataStorage {
                           .forGetter(GenericData::floatMap))
                   .apply(instance, GenericData::new));
 
+  public static final Codec<GenericDataStorage> STORAGE_CODEC =
+      CODEC.xmap(GenericDataStorage::new, GenericDataStorage::toData);
+
   public static final StreamCodec<FriendlyByteBuf, GenericData> STREAM_CODEC =
       StreamCodec.composite(
           ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.INT, 256),
@@ -45,7 +46,10 @@ public class GenericDataStorage implements IGenericDataStorage {
           GenericData::floatMap,
           GenericData::new);
 
-  private final GenericData data;
+  private final Map<String, Integer> integerMap;
+  private final Map<String, Boolean> booleanMap;
+  private final Map<String, Double> doubleMap;
+  private final Map<String, Float> floatMap;
 
   public record GenericData(
       Map<String, Integer> integerMap,
@@ -53,47 +57,56 @@ public class GenericDataStorage implements IGenericDataStorage {
       Map<String, Double> doubleMap,
       Map<String, Float> floatMap) {
 
-    public GenericData(
-        Map<String, Integer> integerMap,
-        Map<String, Boolean> booleanMap,
-        Map<String, Double> doubleMap,
-        Map<String, Float> floatMap) {
-      this.integerMap = new HashMap<>(integerMap);
-      this.booleanMap = new HashMap<>(booleanMap);
-      this.doubleMap = new HashMap<>(doubleMap);
-      this.floatMap = new HashMap<>(floatMap);
+    public static final GenericData EMPTY = new GenericData();
+
+    public GenericData {
+      integerMap = Map.copyOf(integerMap);
+      booleanMap = Map.copyOf(booleanMap);
+      doubleMap = Map.copyOf(doubleMap);
+      floatMap = Map.copyOf(floatMap);
     }
 
     public GenericData() {
-      this(new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>());
+      this(Map.of(), Map.of(), Map.of(), Map.of());
     }
   }
 
+  public GenericDataStorage() {
+    this(GenericData.EMPTY);
+  }
+
   public GenericDataStorage(GenericData data) {
-    this.data = data;
+    this.integerMap = new HashMap<>(data.integerMap());
+    this.booleanMap = new HashMap<>(data.booleanMap());
+    this.doubleMap = new HashMap<>(data.doubleMap());
+    this.floatMap = new HashMap<>(data.floatMap());
+  }
+
+  public GenericData toData() {
+    return new GenericData(integerMap, booleanMap, doubleMap, floatMap);
   }
 
   @Nonnull
   @Override
   public Map<String, Integer> getIntegerMap() {
-    return data.integerMap;
+    return integerMap;
   }
 
   @Nonnull
   @Override
   public Map<String, Boolean> getBooleanMap() {
-    return data.booleanMap;
+    return booleanMap;
   }
 
   @Nonnull
   @Override
   public Map<String, Double> getDoubleMap() {
-    return data.doubleMap;
+    return doubleMap;
   }
 
   @Nonnull
   @Override
   public Map<String, Float> getFloatMap() {
-    return data.floatMap;
+    return floatMap;
   }
 }

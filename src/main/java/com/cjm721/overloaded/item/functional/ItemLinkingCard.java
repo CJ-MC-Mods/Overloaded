@@ -147,13 +147,5 @@ public class ItemLinkingCard extends ModItem {
 
   @OnlyIn(Dist.CLIENT)
   @Override
-  public void registerModel() {
-    //    ModelResourceLocation location =
-    //        new ModelResourceLocation(new ResourceLocation(MODID, "linking_card"), null);
-    //    //        ModelLoader.setCustomModelResourceLocation(this, 0, location);
-    //
-    //    ImageUtil.registerDynamicTexture(
-    //        new ResourceLocation(MODID, "textures/item/linking_card.png"),
-    //        OverloadedConfig.INSTANCE.textureResolutions.itemResolution);
-  }
+  public void registerModel() {}
 }

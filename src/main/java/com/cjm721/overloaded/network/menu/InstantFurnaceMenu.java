@@ -1,14 +1,18 @@
 package com.cjm721.overloaded.network.menu;
 
+import com.cjm721.overloaded.network.packets.ContainerDataMessage;
 import com.cjm721.overloaded.storage.crafting.FurnaceProcessor;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public class InstantFurnaceMenu extends ModMenu {
 
@@ -17,6 +21,7 @@ public class InstantFurnaceMenu extends ModMenu {
   private final FurnaceProcessor processor;
   private final DataSlot power;
   private final DataSlot maxPower;
+  private final List<DataSlot> fullIntDataSlots;
 
   public InstantFurnaceMenu(int id, Inventory playerInventory) {
     this(id, playerInventory, new FurnaceProcessor(() -> null, Integer.MAX_VALUE, 9, () -> {}));
@@ -64,16 +69,19 @@ public class InstantFurnaceMenu extends ModMenu {
       this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 166));
     }
 
-    this.addDataSlot(power).set(getPowerFromTE());
-    this.addDataSlot(maxPower).set(getMaxPowerFromTE());
+    this.power.set(getPowerFromTE());
+    this.maxPower.set(getMaxPowerFromTE());
+    this.fullIntDataSlots = List.of(this.power, this.maxPower);
   }
 
   @Override
   public ItemStack quickMoveStack(Player player, int index) {
+    ItemStack originalCopy = ItemStack.EMPTY;
     Slot slot = this.slots.get(index);
 
     if (slot.hasItem()) {
       ItemStack stackInSlot = slot.getItem();
+      originalCopy = stackInSlot.copy();
 
       int containerSize = this.slots.size() - this.playerInventory.getContainerSize();
 
@@ -87,10 +95,21 @@ public class InstantFurnaceMenu extends ModMenu {
       else if (!this.moveItemStackTo(stackInSlot, 0, containerSize, false)) {
         return ItemStack.EMPTY;
       }
+
+      if (stackInSlot.isEmpty()) {
+        slot.setByPlayer(ItemStack.EMPTY);
+      } else {
+        slot.setChanged();
+      }
+
+      if (stackInSlot.getCount() == originalCopy.getCount()) {
+        return ItemStack.EMPTY;
+      }
+
       slot.onTake(player, stackInSlot);
     }
 
-    return ItemStack.EMPTY;
+    return originalCopy;
   }
 
   @Override
@@ -103,39 +122,47 @@ public class InstantFurnaceMenu extends ModMenu {
   }
 
   public int getMaxPowerFromTE() {
-    return processor.getMaxEnergyStored();
+    return Math.max(1, maxPower.get() > 0 ? maxPower.get() : processor.getMaxEnergyStored());
   }
 
-  //  @Override
-  //  public void broadcastChanges() {
-  //    super.broadcastChanges();
-  //    //    int j;
-  //    //    for (j = 0; j < this.slots.size(); ++j) {
-  //    //      ItemStack itemstack = this.slots.get(j).getItem();
-  //    //      itemstack = itemstack.isEmpty() ? ItemStack.EMPTY : itemstack.copy();
-  //    //      this.setItem(j, 0, itemstack);
-  //
-  //    //        for (IContainerListener icontainerlistener : this.containerListeners) {
-  //    //          icontainerlistener.slotChanged(this, j, itemstack);
-  //    //        }
-  //    //    }
-  //    this.sendAllDataToRemote();
-  //    //    ContainerDataMessage message = new ContainerDataMessage(this.containerId);
-  //    //    for (j = 0; j < this.slots.size(); ++j) {
-  //    //            DataSlot intreferenceholder = this.data.get(j);
-  //    //            if (intreferenceholder.checkAndClearUpdateFlag()) {
-  //    //              message.addData(j, intreferenceholder.get());
-  //    //            }
-  //    //    }
-  //    //
-  //    //    if (!message.getData().isEmpty()) {
-  //    //      //      for (IContainerListener listener : this.containerListeners) {
-  //    //      //        if (listener instanceof ServerPlayerEntity) {
-  //    //      //          PacketDistributor.send(
-  //    //      //              PacketDistributor.PLAYER.with(() -> (ServerPlayerEntity) listener),
-  //    // message);
-  //    //      //        }
-  //    //      //      }
-  //    //    }
-  //  }
+  @Override
+  public void sendAllDataToRemote() {
+    super.sendAllDataToRemote();
+    if (playerInventory.player instanceof ServerPlayer serverPlayer) {
+      ContainerDataMessage message = new ContainerDataMessage(this.containerId);
+      for (int i = 0; i < fullIntDataSlots.size(); i++) {
+        DataSlot slot = fullIntDataSlots.get(i);
+        slot.checkAndClearUpdateFlag();
+        message.addData(i, slot.get());
+      }
+      PacketDistributor.sendToPlayer(serverPlayer, message);
+    }
+  }
+
+  @Override
+  public void broadcastChanges() {
+    super.broadcastChanges();
+    if (playerInventory.player instanceof ServerPlayer serverPlayer) {
+      ContainerDataMessage message = new ContainerDataMessage(this.containerId);
+      for (int i = 0; i < fullIntDataSlots.size(); i++) {
+        DataSlot dataSlot = fullIntDataSlots.get(i);
+        if (dataSlot.checkAndClearUpdateFlag()) {
+          message.addData(i, dataSlot.get());
+        }
+      }
+
+      if (!message.getData().isEmpty()) {
+        PacketDistributor.sendToPlayer(serverPlayer, message);
+      }
+    }
+  }
+
+  @Override
+  public void accept(ContainerDataMessage message) {
+    for (ContainerDataMessage.ContainerData entry : message.getData()) {
+      if (entry.index >= 0 && entry.index < fullIntDataSlots.size()) {
+        fullIntDataSlots.get(entry.index).set(entry.value);
+      }
+    }
+  }
 }
