@@ -5,13 +5,16 @@ import com.cjm721.overloaded.config.OverloadedConfig;
 import com.cjm721.overloaded.item.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -72,6 +75,48 @@ public abstract class AbstractRenderMultiArmor extends HumanoidModel<LivingEntit
     this.hasFoil = stack.hasFoil();
   }
 
+  public void renderAsItem(
+      @Nonnull ItemStack stack,
+      @Nonnull PoseStack poseStack,
+      @Nonnull MultiBufferSource bufferSource,
+      int packedLight,
+      int packedOverlay,
+      float centerX,
+      float centerY,
+      float centerZ,
+      float scale) {
+    resetStandingPose();
+
+    poseStack.pushPose();
+    poseStack.translate(0.5F, 0.5F, 0.5F);
+    poseStack.scale(scale, scale, scale);
+    poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+    poseStack.translate(-centerX, -centerY, -centerZ);
+
+    @SuppressWarnings("deprecation")
+    VertexConsumer targetBuffer =
+        ItemRenderer.getFoilBufferDirect(
+            bufferSource,
+            RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS),
+            true,
+            stack.hasFoil());
+
+    renderParts(poseStack, targetBuffer, packedLight, packedOverlay);
+    poseStack.popPose();
+  }
+
+  private void resetStandingPose() {
+    this.crouching = false;
+    this.head.resetPose();
+    this.hat.resetPose();
+    this.body.resetPose();
+    this.rightArm.resetPose();
+    this.leftArm.resetPose();
+    this.rightLeg.resetPose();
+    this.leftLeg.resetPose();
+    setAllVisible(true);
+  }
+
   @Override
   public void renderToBuffer(
       @Nonnull PoseStack poseStack,
@@ -88,15 +133,24 @@ public abstract class AbstractRenderMultiArmor extends HumanoidModel<LivingEntit
       }
     }
 
-    Minecraft mc = Minecraft.getInstance();
     @SuppressWarnings("deprecation")
     VertexConsumer targetBuffer =
         pass == 0
-            ? mc.renderBuffers()
+            ? Minecraft.getInstance()
+                .renderBuffers()
                 .bufferSource()
                 .getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS))
             : buffer;
 
+    renderParts(poseStack, targetBuffer, packedLight, packedOverlay);
+  }
+
+  private void renderParts(
+      @Nonnull PoseStack poseStack,
+      @Nonnull VertexConsumer targetBuffer,
+      int packedLight,
+      int packedOverlay) {
+    Minecraft mc = Minecraft.getInstance();
     for (PartModel partModel : partModels) {
       if (partModel.part.visible) {
         poseStack.pushPose();

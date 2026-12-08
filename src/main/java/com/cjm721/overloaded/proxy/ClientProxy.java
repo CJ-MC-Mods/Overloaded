@@ -16,12 +16,17 @@ import com.cjm721.overloaded.item.ModItems;
 import com.cjm721.overloaded.network.menu.ModMenus;
 import com.cjm721.overloaded.tile.ModTiles;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -174,7 +179,11 @@ public class ClientProxy {
                 RenderMultiHelmet.INSTANCE = new RenderMultiHelmet();
               }
               return RenderMultiHelmet.INSTANCE;
-            }),
+            },
+            -0.0025F,
+            -0.2925F,
+            -0.0395F,
+            1.15F),
         ModItems.customHelmet.get());
     event.registerItem(
         armorModelExtension(
@@ -183,7 +192,11 @@ public class ClientProxy {
                 RenderMultiChestplate.INSTANCE = new RenderMultiChestplate();
               }
               return RenderMultiChestplate.INSTANCE;
-            }),
+            },
+            0.0F,
+            0.3705F,
+            0.0F,
+            0.78F),
         ModItems.customChestplate.get());
     event.registerItem(
         armorModelExtension(
@@ -192,7 +205,11 @@ public class ClientProxy {
                 RenderMultiLeggings.INSTANCE = new RenderMultiLeggings();
               }
               return RenderMultiLeggings.INSTANCE;
-            }),
+            },
+            0.0F,
+            1.028F,
+            0.0F,
+            1.10F),
         ModItems.customLeggins.get());
     event.registerItem(
         armorModelExtension(
@@ -201,13 +218,23 @@ public class ClientProxy {
                 RenderMultiBoots.INSTANCE = new RenderMultiBoots();
               }
               return RenderMultiBoots.INSTANCE;
-            }),
+            },
+            0.0F,
+            1.436F,
+            -0.0315F,
+            1.25F),
         ModItems.customBoots.get());
   }
 
   private static IClientItemExtensions armorModelExtension(
-      Supplier<AbstractRenderMultiArmor> modelSupplier) {
+      Supplier<AbstractRenderMultiArmor> modelSupplier,
+      float itemCenterX,
+      float itemCenterY,
+      float itemCenterZ,
+      float itemScale) {
     return new IClientItemExtensions() {
+      private BlockEntityWithoutLevelRenderer itemRenderer;
+
       @Override
       public @NotNull HumanoidModel<?> getHumanoidArmorModel(
           LivingEntity livingEntity,
@@ -220,6 +247,39 @@ public class ClientProxy {
         AbstractRenderMultiArmor model = modelSupplier.get();
         model.syncFrom(original, itemStack);
         return model;
+      }
+
+      @Override
+      public @NotNull BlockEntityWithoutLevelRenderer getCustomRenderer() {
+        if (itemRenderer == null) {
+          Minecraft mc = Minecraft.getInstance();
+          itemRenderer =
+              new BlockEntityWithoutLevelRenderer(
+                  mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
+                @Override
+                public void renderByItem(
+                    ItemStack stack,
+                    ItemDisplayContext displayContext,
+                    PoseStack poseStack,
+                    MultiBufferSource buffer,
+                    int packedLight,
+                    int packedOverlay) {
+                  modelSupplier
+                      .get()
+                      .renderAsItem(
+                          stack,
+                          poseStack,
+                          buffer,
+                          packedLight,
+                          packedOverlay,
+                          itemCenterX,
+                          itemCenterY,
+                          itemCenterZ,
+                          itemScale);
+                }
+              };
+        }
+        return itemRenderer;
       }
     };
   }
