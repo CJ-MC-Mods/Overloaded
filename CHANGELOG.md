@@ -1,3 +1,8 @@
+**Version: 0.0.101 (BETA)**
+
+* I think I have finished updating everything, fixed a lot of visual bugs that I never got around to in 1.16
+
+------------------------------------------------------------------
 **Version: 0.0.100 (ALPHA)**
 
 * Updating to 1.21.1. Basically all code touched. Still lots of bugs.
